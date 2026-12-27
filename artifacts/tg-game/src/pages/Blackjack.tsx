@@ -1,3 +1,4 @@
+import { randInt } from "@/lib/fair";
 import { effectiveBet, MAX_BET, MIN_BET } from "@/lib/bet-amount";
 import { Ambient } from "@/components/casino/GameAtmosphere";
 import StageFx from "@/components/casino/StageFx";
@@ -7,7 +8,6 @@ import { usePlayer } from "@/lib/player-context";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, pageBg, GAME_BG } from "@/lib/theme-context";
 import { placeBet } from "@/lib/api";
-import { riggedLose } from "@/lib/odds";
 import GameHeader from "@/components/GameHeader";
 import PlayingCard from "@/components/casino/PlayingCard";
 
@@ -27,7 +27,12 @@ function buildDeck(): Card[] {
       const num = v === "A" ? 11 : ["J","Q","K"].includes(v) ? 10 : Number(v);
       deck.push({ suit, value: v, num });
     }
-  return deck.sort(() => Math.random() - 0.5);
+  // Fisher–Yates: har bir tartib teng ehtimolli
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
 }
 function calcHand(cards: Card[]): number {
   let total = cards.reduce((s, c) => s + c.num, 0);
@@ -108,17 +113,6 @@ export default function Blackjack() {
     let d = [...dealerCards];
     let dk = [...deck];
     while (calcHand(d) < 17) { d.push(dk.shift()!); }
-    // Uy foydasi: 69% hollarda diler yutadigan qilib karta tanlanadi
-    if (riggedLose("blackjack")) {
-      const pt0 = calcHand(playerCards);
-      if (pt0 <= 21 && calcHand(d) <= pt0) {
-        const idx = dk.findIndex(c =>{
-          const t = calcHand([...d, c]);
-          return t > pt0 && t <= 21;
-        });
-        if (idx >= 0) { d.push(dk[idx]); dk.splice(idx, 1); }
-      }
-    }
     setTimeout(() =>{
       setDealerCards(d);
       const pt = calcHand(playerCards);

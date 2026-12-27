@@ -86,7 +86,7 @@ export const GAME_RULES: Record<string, { emoji: string; rules: Rules }> = {
   towers: {
     emoji: "",
     rules: {
-      uz: ["Har bosqichda 3 tadan 1 ta katak tanlang", "To'g'ri tanlov — yuqoriga ko'tarilasiz", "Har bosqich koeffitsiyentni oshiradi (max x20)", "Istalgan payt CHIQARISH bosing"],
+      uz: ["Har bosqichda 3 tadan 1 ta katak tanlang", "To'g'ri tanlov — yuqoriga ko'tarilasiz", "Har bosqich koeffitsiyentni oshiradi (max x24.6)", "Istalgan payt CHIQARISH bosing"],
       ru: ["На каждом уровне выбирайте 1 из 3 ячеек", "Верный выбор — поднимаетесь выше", "Каждый уровень повышает коэффициент (до x20)", "Можно ЗАБРАТЬ в любой момент"],
       en: ["Pick 1 of 3 tiles on each level", "A safe tile moves you up", "Each level raises the multiplier (up to x20)", "Cash out at any time"],
     },
@@ -110,9 +110,9 @@ export const GAME_RULES: Record<string, { emoji: string; rules: Rules }> = {
   hilo: {
     emoji: "",
     rules: {
-      uz: ["Ochiq karta ko'rsatiladi", "Keyingi karta KATTA yoki KICHIK bo'lishini tanlang", "Har to'g'ri taxmin x1.65", "Istalgan payt CHIQARISH bosing"],
-      ru: ["Показана открытая карта", "Угадайте: следующая БОЛЬШЕ или МЕНЬШЕ", "Каждое верное угадывание x1.65", "Забрать можно в любой момент"],
-      en: ["An open card is shown", "Guess if the next is higher or lower", "Each correct guess pays x1.65", "Cash out whenever you like"],
+      uz: ["Ochiq karta ko'rsatiladi", "Keyingi karta KATTA yoki KICHIK bo'lishini tanlang", "Koeffitsiyent imkoniyatga qarab (tugmada yozilgan)", "Istalgan payt CHIQARISH bosing"],
+      ru: ["Показана открытая карта", "Угадайте: следующая БОЛЬШЕ или МЕНЬШЕ", "Коэффициент зависит от шанса (указан на кнопке)", "Забрать можно в любой момент"],
+      en: ["An open card is shown", "Guess if the next is higher or lower", "The multiplier depends on the chance (shown on the button)", "Cash out whenever you like"],
     },
   },
   coinflip: {
@@ -126,9 +126,9 @@ export const GAME_RULES: Record<string, { emoji: string; rules: Rules }> = {
   baccarat: {
     emoji: "",
     rules: {
-      uz: ["O'YINCHI, BANKIR yoki DURRANG tanlang", "Har tomonga 2 tadan karta tarqatiladi", "Yig'indining oxirgi raqami hisoblanadi", "O'yinchi x1.95, bankir x1.9, durrang x8"],
-      ru: ["Выберите ИГРОК, БАНКИР или НИЧЬЯ", "Каждой стороне сдают 2 карты", "Считается последняя цифра суммы", "Игрок x1.95, банкир x1.9, ничья x8"],
-      en: ["Bet on player, banker or tie", "Two cards are dealt to each side", "Only the last digit of the total counts", "Player x1.95, banker x1.9, tie x8"],
+      uz: ["O'YINCHI, BANKIR yoki DURRANG tanlang", "Har tomonga 2 tadan karta tarqatiladi", "Yig'indining oxirgi raqami hisoblanadi", "O'yinchi/bankir x1.95, durrang x9; durrangda tikish qaytadi"],
+      ru: ["Выберите ИГРОК, БАНКИР или НИЧЬЯ", "Каждой стороне сдают 2 карты", "Считается последняя цифра суммы", "Игрок/банкир x1.95, ничья x9; при ничьей ставка возвращается"],
+      en: ["Bet on player, banker or tie", "Two cards are dealt to each side", "Only the last digit of the total counts", "Player/banker x1.95, tie x9; a tie returns your bet"],
     },
   },
   case: {
@@ -150,9 +150,9 @@ export const GAME_RULES: Record<string, { emoji: string; rules: Rules }> = {
   dragontiger: {
     emoji: "",
     rules: {
-      uz: ["AJDARHO, YO'LBARS yoki DURRANG tanlang", "Har tomonga bittadan karta ochiladi", "Katta karta yutadi", "Ajdarho/yo'lbars x1.95, durrang x9"],
-      ru: ["Выберите ДРАКОН, ТИГР или НИЧЬЯ", "Каждой стороне открывается одна карта", "Побеждает старшая карта", "Дракон/тигр x1.95, ничья x9"],
-      en: ["Bet on dragon, tiger or tie", "One card is dealt to each side", "The higher card wins", "Dragon/tiger x1.95, tie x9"],
+      uz: ["AJDARHO, YO'LBARS yoki DURRANG tanlang", "Har tomonga bittadan karta ochiladi", "Katta karta yutadi", "Ajdarho/yo'lbars x1.95, durrang x12; durrangda tikish qaytadi"],
+      ru: ["Выберите ДРАКОН, ТИГР или НИЧЬЯ", "Каждой стороне открывается одна карта", "Побеждает старшая карта", "Дракон/тигр x1.95, ничья x12; при ничьей ставка возвращается"],
+      en: ["Bet on dragon, tiger or tie", "One card is dealt to each side", "The higher card wins", "Dragon/tiger x1.95, tie x12; a tie returns your bet"],
     },
   },
   rps: {

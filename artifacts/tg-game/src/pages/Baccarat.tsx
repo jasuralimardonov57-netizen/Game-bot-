@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { sfx } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import PlayingCard, { type Suit } from "@/components/casino/PlayingCard";
@@ -16,10 +16,10 @@ import ResultBanner from "@/components/casino/ResultBanner";
 const FACES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 const SUITS = ["♠", "♥", "♦", "♣"];
 const val = (i: number) => (i >= 9 ? 0 : i + 1);
-const draw = () => Math.floor(Math.random() * 13);
+const draw = () => randInt(13);
 
 type Side = "player"|"banker"|"tie";
-const PAY: Record<Side, number> = { player: 1.95, banker: 1.9, tie: 8 };
+const PAY: Record<Side, number> = { player: 1.95, banker: 1.95, tie: 9 };
 
 export default function Baccarat() {
   const { lang } = useLang();
@@ -30,33 +30,26 @@ export default function Baccarat() {
   const [bc, setBc] = useState<number[]>([]);
   const [won, setWon] = useState<boolean | null>(null);
   const [amount, setAmount] = useState(0);
-
-  const handFor = (target: number) =>{
-    for (let i = 0; i < 400; i++) {
-      const a = [draw(), draw()], b = [draw(), draw()];
-      const sa = (val(a[0]) + val(a[1])) % 10, sb = (val(b[0]) + val(b[1])) % 10;
-      if (target === 0 && sa > sb) return { a, b };
-      if (target === 1 && sb > sa) return { a, b };
-      if (target === 2 && sa === sb) return { a, b };
-    }
-    return { a: [0, 0], b: [0, 0] };
-  };
+  const [push, setPush] = useState(false);
 
   const play = () =>{
     if (!canPlay) return;
-    setBusy(true); setWon(null); setPc([]); setBc([]);
-    const win = riggedWin("baccarat");
-    const winnerIdx = win ? (side === "player"? 0 : side ==="banker" ? 1 : 2)
-      : (side === "player"? (Math.random() < 0.85 ? 1 : 2) : side ==="banker" ? (Math.random() < 0.85 ? 0 : 2) : (Math.random() < 0.5 ? 0 : 1));
-    const { a, b } = handFor(winnerIdx);
+    setBusy(true); setWon(null); setPc([]); setBc([]); setPush(false);
+    // Kartalar haqiqatan tasodifiy tarqatiladi; kimning ochkosi katta bo'lsa o'sha yutadi
+    const a = [draw(), draw()], b = [draw(), draw()];
+    const sa = (val(a[0]) + val(a[1])) % 10, sb = (val(b[0]) + val(b[1])) % 10;
+    const outcome: Side = sa === sb ? "tie" : sa > sb ? "player" : "banker";
+    const win = outcome === side;
+    // durrangda Player/Banker tikishi qaytariladi
+    const push = outcome === "tie" && side !== "tie";
 
     [0, 1].forEach(i =>{
       setTimeout(() =>{ sfx.card(); setPc(p => [...p, a[i]]); }, i * 300);
       setTimeout(() =>{ sfx.card(); setBc(p => [...p, b[i]]); }, i * 300 + 150);
     });
     setTimeout(async () =>{
-      const w = await settle(win ? PAY[side] : 0);
-      setAmount(w); setWon(win); setBusy(false);
+      const w = await settle(win ? PAY[side] : push ? 1 : 0);
+      setAmount(w); setWon(push ? null : win); setPush(push); setBusy(false);
     }, 900);
   };
 
@@ -80,7 +73,7 @@ export default function Baccarat() {
   return (
     <div className="min-h-screen flex flex-col relative isolate deal-top" style={{ background: pageBg(theme, GAME_BG.baccarat) }}>
       <Ambient behind color="#d4af37" layer="rays" syms={["cardback", "chip"]} live={busy} />
-      <GameHeader icon="cardback" title={` ${GAME_NAMES.baccarat[lang]}`} subtitle="x8" />
+      <GameHeader icon="cardback" title={` ${GAME_NAMES.baccarat[lang]}`} subtitle="x1.95 · durrang x9" />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
         <StageFx pattern="fountain" syms={["chip", "cardback"]} color="#d4af37" result={won} innerClassName="w-full flex flex-col gap-4 items-center">
 
@@ -105,6 +98,7 @@ export default function Baccarat() {
 
         </StageFx>
         <ResultBanner win={won} text={won ? g("win", lang) : g("lose", lang)} amount={amount} />
+        {push && <p className="font-black text-sm" style={{ color: "#fde68a" }}>Durrang — tikish qaytarildi</p>}
         <div className="bet-dock">
           <BetPanel value={betInput} onChange={setBetInput} onQuick={quick} disabled={busy} />
           <PlayButton label={` ${g("play", lang)} · ${bet.toLocaleString()}`} onClick={play} disabled={!canPlay} />

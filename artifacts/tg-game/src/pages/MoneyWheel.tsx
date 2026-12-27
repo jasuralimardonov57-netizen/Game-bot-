@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { sfx, startTicker } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -13,9 +13,10 @@ import PlayButton from "@/components/casino/PlayButton";
 import ResultBanner from "@/components/casino/ResultBanner";
 
 /** Money Wheel — 12 sektor, tanlagan sektoringiz tushsa yutuq */
-const SECTORS = [2, 5, 2, 10, 2, 5, 2, 20, 2, 5, 2, 40];
+// 12 sektor: x1.9 — 6 ta, x3.8 — 3 ta, x5.7 — 2 ta, x11.4 — 1 ta (har biri uchun qaytim 95%)
+const SECTORS = [1.9, 3.8, 1.9, 5.7, 1.9, 3.8, 1.9, 11.4, 1.9, 3.8, 1.9, 5.7];
 const COLORS = ["#b3121f", "#4f0810"];
-const SECT_COL: Record<number, string> = { 2: "#1f6fe0", 5: "#16a34a", 10: "#9333ea", 20: "#ea580c", 40: "#dc2626" };
+const SECT_COL: Record<number, string> = { 1.9: "#1f6fe0", 3.8: "#16a34a", 5.7: "#9333ea", 11.4: "#dc2626" };
 
 export default function MoneyWheel() {
   const { lang } = useLang();
@@ -31,9 +32,8 @@ export default function MoneyWheel() {
   const play = () => {
     if (!canPlay || pick === null) return;
     setBusy(true); setWon(null);
-    const win = riggedWin("moneywheel");
-    const options = SECTORS.map((v, i) => i).filter(i => (win ? SECTORS[i] === pick : SECTORS[i] !== pick));
-    const idx = options[Math.floor(Math.random() * options.length)];
+    // g'ildirak 12 sektordan biriga teng ehtimol bilan to'xtaydi
+    const idx = randInt(SECTORS.length);
     const stopTick = startTicker(55);
     sfx.spin();
     // sektor markazi ko'rsatkich ostiga aniq to'g'ri keladi
@@ -53,7 +53,7 @@ export default function MoneyWheel() {
   return (
     <div className="min-h-screen flex flex-col relative isolate" style={{ background: pageBg(theme, GAME_BG.moneywheel) }}>
       <Ambient behind color="#eab308" layer="rays" syms={["money", "wheel"]} live={busy} />
-      <GameHeader icon="wheel" title={` ${GAME_NAMES.moneywheel[lang]}`} subtitle="x2 · x5 · x10 · x20 · x40" />
+      <GameHeader icon="wheel" title={` ${GAME_NAMES.moneywheel[lang]}`} subtitle="x1.9 · x3.8 · x5.7 · x11.4" />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
         <StageFx pattern="rain" syms={["money", "coin"]} color="#eab308" result={won} innerClassName="w-full flex flex-col gap-4 items-center">
 
@@ -93,8 +93,8 @@ export default function MoneyWheel() {
           </div>
         </div>
 
-        <div className="w-full grid grid-cols-5 gap-2">
-          {[2, 5, 10, 20, 40].map(v => (
+        <div className="w-full grid grid-cols-4 gap-2">
+          {[1.9, 3.8, 5.7, 11.4].map(v => (
             <button key={v} disabled={busy} onClick={() => { setPick(v); sfx.select(); }}
               className="py-3 rounded-xl font-black active:scale-95 disabled:opacity-40"
               style={{

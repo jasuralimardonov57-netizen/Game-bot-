@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { sfx, startTicker } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -29,12 +29,12 @@ export default function GuessHand() {
   const play = () => {
     if (!canPlay || pick === null) return;
     setBusy(true); setWon(null); setCoinIn(null); setShaking(true);
-    const win = riggedWin("hands");
+    const res = randInt(2) as 0 | 1;
+    const win = res === pick;
     const stopTick = startTicker(85);
     sfx.spin();
     setTimeout(async () => {
       stopTick(); setShaking(false);
-      const res: 0 | 1 = win ? pick : (pick === 0 ? 1 : 0);
       setCoinIn(res);
       const w = await settle(win ? MULT : 0);
       setAmount(w); setWon(win); setBusy(false);
@@ -44,7 +44,7 @@ export default function GuessHand() {
   return (
     <div className="min-h-screen flex flex-col relative isolate" style={{ background: pageBg(theme, GAME_BG.hands) }}>
       <Ambient behind color="#e879f9" layer="stars" syms={["coin", "question"]} live={busy} />
-      <GameHeader icon="coin" title={` ${GAME_NAMES.hands[lang]}`} subtitle={`x${MULT}`} />
+      <GameHeader icon="coin" title={` ${GAME_NAMES.hands[lang]}`} subtitle={`50/50 · x${MULT}`} />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
         <StageFx pattern="spiral" syms={["coin", "gem"]} color="#e879f9" result={won} innerClassName="w-full flex flex-col gap-4 items-center">
 

@@ -14,3 +14,5 @@
 - Durak taps use the tested legal-move affordance helper, submission lock and immediate state readback; the server remains authoritative.
 
 - Daily Telegram reminders use UTC+5 settings, a PostgreSQL advisory lock and per-day recipient claims to prevent duplicates across Railway restarts and replicas; admin actions require the existing broadcast permission.
+
+- Solo game outcomes come from lib/fair.ts (uniform randomness drawn before, and independent of, the player's pick); the house margin lives only in the displayed payout multipliers. Never pick a result to match a target win rate, and never use lib/odds.ts rigged helpers in new or touched games.

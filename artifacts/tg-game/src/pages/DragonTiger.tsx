@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { sfx } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -16,7 +16,7 @@ import PlayingCard, { type Suit } from "@/components/casino/PlayingCard";
 
 const FACES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 type Side = "dragon"|"tiger"|"tie";
-const PAY: Record<Side, number> = { dragon: 1.95, tiger: 1.95, tie: 9 };
+const PAY: Record<Side, number> = { dragon: 1.95, tiger: 1.95, tie: 12 };
 
 export default function DragonTiger() {
   const { lang } = useLang();
@@ -27,28 +27,25 @@ export default function DragonTiger() {
   const [t, setT] = useState<number | null>(null);
   const [won, setWon] = useState<boolean | null>(null);
   const [amount, setAmount] = useState(0);
+  const [push, setPush] = useState(false);
 
   const play = () =>{
     if (!canPlay) return;
     setBusy(true); setWon(null); setD(null); setT(null);
-    const win = riggedWin("dragontiger");
-    const outcome: Side = win ? side
-      : side === "tie"? (Math.random() < 0.5 ?"dragon":"tiger")
-      : side === "dragon"? (Math.random() < 0.9 ?"tiger":"tie")
-      : (Math.random() < 0.9 ? "dragon":"tie");
-
-    let dv = Math.floor(Math.random() * 13), tv = Math.floor(Math.random() * 13);
-    if (outcome === "tie") tv = dv;
-    else if (outcome === "dragon") { if (dv <= tv) { dv = Math.min(12, tv + 1 + Math.floor(Math.random() * 3)); if (dv === tv) dv = Math.min(12, tv + 1); } }
-    else { if (tv <= dv) { tv = Math.min(12, dv + 1 + Math.floor(Math.random() * 3)); if (tv === dv) tv = Math.min(12, dv + 1); } }
-    if (outcome !== "tie"&& dv === tv) { if (outcome ==="dragon") dv = Math.min(12, tv + 1); else tv = Math.min(12, dv + 1); }
+    // Ikki karta haqiqatan tasodifiy tushadi; kimning kartasi katta bo'lsa o'sha yutadi
+    const dv = randInt(13), tv = randInt(13);
+    const outcome: Side = dv === tv ? "tie" : dv > tv ? "dragon" : "tiger";
+    const win = outcome === side;
+    // durrangda Dragon/Tiger tikishi qaytariladi
+    const push = outcome === "tie" && side !== "tie";
+    setPush(false);
 
     sfx.card();
     setTimeout(() =>{ setD(dv); sfx.reveal(); }, 350);
     setTimeout(() =>{ setT(tv); sfx.reveal(); }, 700);
     setTimeout(async () =>{
-      const w = await settle(win ? PAY[side] : 0);
-      setAmount(w); setWon(win); setBusy(false);
+      const w = await settle(win ? PAY[side] : push ? 1 : 0);
+      setAmount(w); setWon(push ? null : win); setPush(push); setBusy(false);
     }, 1050);
   };
 
@@ -69,7 +66,7 @@ export default function DragonTiger() {
   return (
     <div className="min-h-screen flex flex-col relative isolate deal-slam" style={{ background: pageBg(theme, GAME_BG.dragontiger) }}>
       <Ambient behind color="#dc2626" layer="smoke" syms={["dragon", "tiger"]} live={busy} />
-      <GameHeader icon="dragon" title={` ${GAME_NAMES.dragontiger[lang]}`} subtitle="x9" />
+      <GameHeader icon="dragon" title={` ${GAME_NAMES.dragontiger[lang]}`} subtitle="x1.95 · durrang x12" />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
         <StageFx pattern="slam" syms={["dragon"]} color="#dc2626" result={won} innerClassName="w-full flex flex-col gap-4 items-center">
 
@@ -95,6 +92,7 @@ export default function DragonTiger() {
 
         </StageFx>
         <ResultBanner win={won} text={won ? g("win", lang) : g("lose", lang)} amount={amount} />
+        {push && <p className="font-black text-sm" style={{ color: "#fde68a" }}>Durrang — tikish qaytarildi</p>}
         <div className="bet-dock">
           <BetPanel value={betInput} onChange={setBetInput} onQuick={quick} disabled={busy} />
           <PlayButton label={` ${g("play", lang)} · ${bet.toLocaleString()}`} onClick={play} disabled={!canPlay} />

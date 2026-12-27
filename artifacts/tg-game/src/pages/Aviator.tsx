@@ -8,7 +8,7 @@ import { useState, useEffect, useRef } from "react";
 import { usePlayer } from "@/lib/player-context";
 import { useTheme, pageBg, GAME_BG, XGREEN } from "@/lib/theme-context";
 import { placeBet } from "@/lib/api";
-import { riggedLose } from "@/lib/odds";
+import { limboResult } from "@/lib/fair";
 import GameHeader from "@/components/GameHeader";
 import TableFrame from "@/components/casino/TableFrame";
 import AviatorSky from "@/components/casino/AviatorSky";
@@ -17,15 +17,9 @@ import { useU } from "@/lib/ui-i18n";
 
 type Phase = "idle"|"countdown"|"flying"|"done";
 
-// 80% small (1.1-1.7), 12% medium (1.7-3.5), 6% big (3.5-10), 2% huge (10-30)
+// Halol qulash nuqtasi: x ga yetish ehtimoli 97% / x (masalan x2 — 48.5%)
 function randomCrash(): number {
-  // Uy foydasi: 69% hollarda juda erta crash
-  if (riggedLose("aviator")) return parseFloat((1.01 + Math.random() * 0.24).toFixed(2));
-  const r = Math.random();
-  if (r < 0.80) return parseFloat((1.10 + Math.random() * 0.60).toFixed(2));
-  if (r < 0.92) return parseFloat((1.70 + Math.random() * 1.80).toFixed(2));
-  if (r < 0.98) return parseFloat((3.50 + Math.random() * 6.50).toFixed(2));
-  return parseFloat((10.0 + Math.random() * 20.0).toFixed(2));
+  return limboResult();
 }
 
 export default function Aviator() {

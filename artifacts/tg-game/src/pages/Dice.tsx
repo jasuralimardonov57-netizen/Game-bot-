@@ -5,7 +5,7 @@ import { useState, useCallback } from "react";
 import { usePlayer } from "@/lib/player-context";
 import { useTheme, pageBg, GAME_BG } from "@/lib/theme-context";
 import { placeBet } from "@/lib/api";
-import { riggedLose } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { effectiveBet, MAX_BET, MIN_BET } from "@/lib/bet-amount";
 import { sfx } from "@/lib/sound";
 import GameHeader from "@/components/GameHeader";
@@ -19,9 +19,9 @@ type BetType = "more"|"equal"|"less";
 type GameState = "idle"|"rolling"|"result";
 
 const ODDS: Record<BetType, { label: string; mult: number; emoji: string; color: string; glow: string }> = {
-  less:  { label: "7 dan Kam",  mult: 2.5, emoji: "dice", color: "#60a5fa", glow: "#3b82f633" },
-  equal: { label: "Teng 7",     mult: 6.5, emoji: "target", color: "#fbbf24", glow: "#f59e0b33" },
-  more:  { label: "7 dan Ko'p", mult: 2.5, emoji: "dice", color: "#34d399", glow: "#25a55a33" },
+  less:  { label: "7 dan Kam",  mult: 2.3, emoji: "dice", color: "#60a5fa", glow: "#3b82f633" },
+  equal: { label: "Teng 7",     mult: 5.8, emoji: "target", color: "#fbbf24", glow: "#f59e0b33" },
+  more:  { label: "7 dan Ko'p", mult: 2.3, emoji: "dice", color: "#34d399", glow: "#25a55a33" },
 };
 
 function DiceFace({ value, rolling, seed }: { value: number; rolling: boolean; seed: number }) {
@@ -64,16 +64,9 @@ export default function Dice() {
     setGameState("rolling");
     sfx.dice();
 
-    // Uy foydasi: 69% yutqazish — natija oldindan aniqlanadi, zarlar shu yuzda to'xtaydi
-    const mustLose = riggedLose("dice");
-    const isWinSum = (s: number) =>
-      (betType === "more"&& s > 7) || (betType ==="equal"&& s === 7) || (betType ==="less" && s < 7);
-    let d1 = Math.ceil(Math.random() * 6);
-    let d2 = Math.ceil(Math.random() * 6);
-    for (let tries = 0; tries < 60 && isWinSum(d1 + d2) === mustLose; tries++) {
-      d1 = Math.ceil(Math.random() * 6);
-      d2 = Math.ceil(Math.random() * 6);
-    }
+    // Ikki zar haqiqatan tasodifiy tushadi; yutuq tushgan yig'indidan aniqlanadi
+    const d1 = 1 + randInt(6);
+    const d2 = 1 + randInt(6);
     // zar havoda aylanayotganda yuzlar almashinadi
     setDice([d1, d2]);
 

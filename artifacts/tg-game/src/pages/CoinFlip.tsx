@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { sfx, startTicker } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -26,12 +26,12 @@ export default function CoinFlip() {
   const play = () =>{
     if (!canPlay) return;
     setBusy(true); setWon(null); setSpin(true);
-    const win = riggedWin("coinflip");
+    const res: "h"|"t" = randInt(2) === 0 ? "h" : "t";
+    const win = res === side;
     const stopTick = startTicker(70);
     sfx.spin();
     setTimeout(async () =>{
       stopTick(); setSpin(false);
-      const res: "h"|"t"= win ? side : (side ==="h"?"t":"h");
       setFace(res);
       const w = await settle(win ? 1.9 : 0);
       setAmount(w); setWon(win); setBusy(false);
@@ -41,7 +41,7 @@ export default function CoinFlip() {
   return (
     <div className="min-h-screen flex flex-col relative isolate" style={{ background: pageBg(theme, GAME_BG.coinflip) }}>
       <Ambient behind color="#fbbf24" layer="stars" syms={["coin", "coin1"]} live={busy} />
-      <GameHeader icon="coin" title={` ${GAME_NAMES.coinflip[lang]}`} subtitle="x1.9" />
+      <GameHeader icon="coin" title={` ${GAME_NAMES.coinflip[lang]}`} subtitle="50/50 · x1.9" />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
         <StageFx pattern="spiral" syms={["coin", "coin1"]} color="#fbbf24" result={won} innerClassName="w-full flex flex-col gap-4 items-center">
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { hiloNext, hiloStepMult, randInt } from "@/lib/fair";
 import { sfx } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -15,7 +15,7 @@ import ResultBanner from "@/components/casino/ResultBanner";
 
 const FACES = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 const SUITS = ["♠", "♥", "♦", "♣"];
-const rnd = (max: number) => Math.floor(Math.random() * max);
+const rnd = (max: number) => randInt(max);
 
 export default function HiLo() {
   const { lang } = useLang();
@@ -36,19 +36,19 @@ export default function HiLo() {
   };
 
   const guess = async (hi: boolean) =>{
-    if (!active) return;
+    if (!active || next) return;
     sfx.card();
-    const win = riggedWin("hilo");
-    let f: number;
-    if (win) f = hi ? Math.min(12, card.f + 1 + rnd(Math.max(1, 12 - card.f))) : Math.max(0, card.f - 1 - rnd(Math.max(1, card.f)));
-    else f = hi ? Math.max(0, card.f - 1 - rnd(Math.max(1, card.f))) : Math.min(12, card.f + 1 + rnd(Math.max(1, 12 - card.f)));
-    if (f === card.f) f = Math.min(12, Math.max(0, f + (hi === win ? 1 : -1)));
+    const step = hiloStepMult(card.f, hi);
+    if (step <= 0) return;
+    // keyingi karta haqiqatan tasodifiy; koeffitsiyent imkoniyatga qarab
+    const f = hiloNext(card.f);
+    const win = hi ? f > card.f : f < card.f;
     const nc = { f, s: rnd(4) };
     setNext(nc);
     setTimeout(async () =>{
       if (win) {
         sfx.tile();
-        setCard(nc); setNext(null); setMult(m => +(m * 1.65).toFixed(2));
+        setCard(nc); setNext(null); setMult(m => +(m * step).toFixed(2));
       } else {
         setActive(false);
         const w = await settle(0);
@@ -73,7 +73,7 @@ export default function HiLo() {
   return (
     <div className="min-h-screen flex flex-col relative isolate deal-left" style={{ background: pageBg(theme, GAME_BG.hilo) }}>
       <Ambient behind color="#34d399" layer="grid" syms={["cardback", "crown"]} live={busy} />
-      <GameHeader icon="cardback" title={` ${GAME_NAMES.hilo[lang]}`} subtitle="x1.65 / qadam" />
+      <GameHeader icon="cardback" title={` ${GAME_NAMES.hilo[lang]}`} subtitle="Koeffitsiyent imkoniyatga qarab" />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
 
         <style>{`
@@ -99,10 +99,10 @@ export default function HiLo() {
         {active ? (
           <>
             <div className="w-full grid grid-cols-2 gap-3">
-              <button onClick={() => guess(true)} className="py-4 rounded-2xl font-black text-white active:scale-95 text-lg"
-                style={{ background: "linear-gradient(145deg,#1a7d43,#25a55a)", boxShadow: "0 6px 0 #064e3b, 0 0 18px rgba(37,165,90,.4)" }}>▲ {g("higher", lang)}</button>
-              <button onClick={() => guess(false)} className="py-4 rounded-2xl font-black text-white active:scale-95 text-lg"
-                style={{ background: "linear-gradient(145deg,#dc2626,#ef4444)", boxShadow: "0 6px 0 #7f1d1d, 0 0 18px rgba(239,68,68,.4)" }}>▼ {g("lower", lang)}</button>
+              <button onClick={() => guess(true)} disabled={hiloStepMult(card.f, true) <= 0} className="py-4 rounded-2xl font-black text-white active:scale-95 text-lg disabled:opacity-30"
+                style={{ background: "linear-gradient(145deg,#1a7d43,#25a55a)", boxShadow: "0 6px 0 #064e3b, 0 0 18px rgba(37,165,90,.4)" }}>▲ {g("higher", lang)}<span className="block text-xs opacity-80">x{hiloStepMult(card.f, true).toFixed(2)}</span></button>
+              <button onClick={() => guess(false)} disabled={hiloStepMult(card.f, false) <= 0} className="py-4 rounded-2xl font-black text-white active:scale-95 text-lg disabled:opacity-30"
+                style={{ background: "linear-gradient(145deg,#dc2626,#ef4444)", boxShadow: "0 6px 0 #7f1d1d, 0 0 18px rgba(239,68,68,.4)" }}>▼ {g("lower", lang)}<span className="block text-xs opacity-80">x{hiloStepMult(card.f, false).toFixed(2)}</span></button>
             </div>
             <PlayButton label={` ${g("cashout", lang)} · x${mult.toFixed(2)}`} onClick={cashout} disabled={mult <= 1}
               color="linear-gradient(145deg,#b45309,#f59e0b)" shadow="0 7px 0 #78350f" />

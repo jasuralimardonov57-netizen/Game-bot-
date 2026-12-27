@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { sfx } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -14,7 +14,8 @@ import PlayButton from "@/components/casino/PlayButton";
 import ResultBanner from "@/components/casino/ResultBanner";
 
 const LEVELS = 8;
-const MULTS = [1.35, 1.9, 2.7, 3.9, 5.6, 8.2, 12, 20];
+// 3 katakdan 1 tasi bomba: xavfsiz ehtimol 2/3, koeffitsiyent 0.96 × 1.5^bosqich
+const MULTS = [1.44, 2.16, 3.24, 4.86, 7.29, 10.93, 16.4, 24.6];
 
 export default function Towers() {
   const { lang } = useLang();
@@ -35,7 +36,7 @@ export default function Towers() {
 
   const choose = async (col: number) =>{
     if (!active) return;
-    const safe = riggedWin("towers") || level < 1; // birinchi bosqich yengilroq
+    const safe = randInt(3) !== col;
     setPicked(p => ({ ...p, [level]: col }));
     if (!safe) {
       sfx.boom();
@@ -64,7 +65,7 @@ export default function Towers() {
   return (
     <div className="min-h-screen flex flex-col relative isolate" style={{ background: pageBg(theme, GAME_BG.towers) }}>
       <Ambient behind color="#a3e635" layer="grid" syms={["crown", "bomb"]} live={busy} />
-      <GameHeader icon="gem" title={` ${GAME_NAMES.towers[lang]}`} subtitle="x20" />
+      <GameHeader icon="gem" title={` ${GAME_NAMES.towers[lang]}`} subtitle="3 katakdan 1 tasi bomba · x24.6" />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
         <StageFx pattern="slam" syms={["crown"]} color="#a3e635" result={won} innerClassName="w-full flex flex-col gap-4 items-center">
 

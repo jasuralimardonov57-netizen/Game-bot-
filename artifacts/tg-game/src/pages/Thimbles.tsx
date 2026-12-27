@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { sfx, startTicker } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -30,7 +30,8 @@ export default function Thimbles() {
   const play = () => {
     if (!canPlay || pick === null) return;
     setBusy(true); setWon(null); setBall(null); setShuffling(true);
-    const win = riggedWin("thimbles");
+    const res = randInt(3);
+    const win = res === pick;
     const stopTick = startTicker(80);
     sfx.spin();
     const iv = setInterval(() => {
@@ -43,8 +44,6 @@ export default function Thimbles() {
     }, 360);
     setTimeout(async () => {
       clearInterval(iv); stopTick(); setHop([false, false, false]); setShuffling(false);
-      const other = [0, 1, 2].filter(i => i !== pick);
-      const res = win ? pick : other[Math.floor(Math.random() * other.length)];
       setBall(res);
       const w = await settle(win ? MULT : 0);
       setAmount(w); setWon(win); setBusy(false);
@@ -54,7 +53,7 @@ export default function Thimbles() {
   return (
     <div className="min-h-screen flex flex-col relative isolate" style={{ background: pageBg(theme, GAME_BG.thimbles) }}>
       <Ambient behind color="#b45309" layer="smoke" syms={["coin", "question"]} live={busy} />
-      <GameHeader icon="question" title={` ${GAME_NAMES.thimbles[lang]}`} subtitle={`x${MULT}`} />
+      <GameHeader icon="question" title={` ${GAME_NAMES.thimbles[lang]}`} subtitle={`1/3 · x${MULT}`} />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
         <StageFx pattern="fountain" syms={["coin", "gem"]} color="#f59e0b" result={won} innerClassName="w-full flex flex-col gap-4 items-center">
 

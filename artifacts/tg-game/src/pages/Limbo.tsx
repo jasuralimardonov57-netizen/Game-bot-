@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { limboResult } from "@/lib/fair";
 import { sfx, startTicker } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -31,10 +31,9 @@ export default function Limbo() {
   const play = () =>{
     if (!canPlay) return;
     setBusy(true); setWon(null); setFinal(null);
-    const win = riggedWin("limbo");
-    const res = win
-      ? +(tgt + Math.random() * Math.max(0.5, tgt * 0.6)).toFixed(2)
-      : +(1 + Math.random() * (tgt - 1.01)).toFixed(2);
+    // natija avval tushadi; maqsadga yetsa yutuq (ehtimol 97% / maqsad)
+    const res = limboResult();
+    const win = res >= tgt;
 
     const stopTick = startTicker(60);
     sfx.fly();
@@ -58,7 +57,7 @@ export default function Limbo() {
   return (
     <div className="min-h-screen flex flex-col relative isolate" style={{ background: pageBg(theme, GAME_BG.limbo) }}>
       <Ambient behind color="#38bdf8" layer="stars" syms={["rocket", "star"]} live={busy} />
-      <GameHeader icon="rocket" title={` ${GAME_NAMES.limbo[lang]}`} subtitle="x100" />
+      <GameHeader icon="rocket" title={` ${GAME_NAMES.limbo[lang]}`} subtitle={`Imkoniyat ${(97 / tgt).toFixed(1)}%`} />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
         <StageFx pattern="sweep" syms={["rocket"]} color="#38bdf8" result={won} innerClassName="w-full flex flex-col gap-4 items-center">
 

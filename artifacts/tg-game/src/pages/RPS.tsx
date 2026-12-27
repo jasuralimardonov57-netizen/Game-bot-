@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { sfx, startTicker } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -25,12 +25,15 @@ export default function RPS() {
   const [won, setWon] = useState<boolean | null>(null);
   const [amount, setAmount] = useState(0);
   const [count, setCount] = useState<number | null>(null);
+  const [tie, setTie] = useState(false);
 
   const play = () =>{
     if (!canPlay) return;
     setBusy(true); setWon(null); setBot(null);
-    const win = riggedWin("rps");
-    const b = win ? (pick + 2) % 3 : (pick + 1) % 3;
+    const b = randInt(3);
+    const tie = b === pick;
+    const win = b === (pick + 2) % 3;
+    setTie(false);
     const stopTick = startTicker(80);
     setCount(3);
     setTimeout(() => setCount(2), 450);
@@ -39,15 +42,15 @@ export default function RPS() {
     setTimeout(async () =>{
       clearInterval(iv); stopTick(); setCount(null);
       setBot(b);
-      const w = await settle(win ? 1.9 : 0);
-      setAmount(w); setWon(win); setBusy(false);
+      const w = await settle(tie ? 1 : win ? 1.9 : 0);
+      setAmount(w); setWon(tie ? null : win); setTie(tie); setBusy(false);
     }, 1350);
   };
 
   return (
     <div className="min-h-screen flex flex-col relative isolate" style={{ background: pageBg(theme, GAME_BG.rps) }}>
       <Ambient behind color="#f43f5e" layer="smoke" syms={["rock", "paper", "scissors"]} live={busy} />
-      <GameHeader icon="rock" title={` ${GAME_NAMES.rps[lang]}`} subtitle="x1.9" />
+      <GameHeader icon="rock" title={` ${GAME_NAMES.rps[lang]}`} subtitle="Yutuq x1.9 · durrang — qaytadi" />
       <div className="flex-1 px-4 pb-8 flex flex-col gap-4 items-center">
         <StageFx pattern="slam" syms={["trophy"]} color="#f43f5e" result={won} innerClassName="w-full flex flex-col gap-4 items-center">
 
@@ -104,6 +107,7 @@ export default function RPS() {
 
         </StageFx>
         <ResultBanner win={won} text={won ? g("win", lang) : g("lose", lang)} amount={amount} />
+        {tie && <p className="font-black text-sm" style={{ color: "#fde68a" }}>Durrang — tikish qaytarildi</p>}
         <div className="bet-dock">
           <BetPanel value={betInput} onChange={setBetInput} onQuick={quick} disabled={busy} />
           <PlayButton label={` ${g("play", lang)} · ${bet.toLocaleString()}`} onClick={play} disabled={!canPlay} />

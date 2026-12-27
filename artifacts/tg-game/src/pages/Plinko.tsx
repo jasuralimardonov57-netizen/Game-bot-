@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useLang } from "@/lib/lang-context";
 import { useTheme, GAME_BG, pageBg, GOLD } from "@/lib/theme-context";
 import { useBet } from "@/lib/use-bet";
-import { riggedWin } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import { sfx } from "@/lib/sound";
 import { g, GAME_NAMES } from "@/lib/game-i18n";
 import GameHeader from "@/components/GameHeader";
@@ -17,22 +17,22 @@ import PlinkoBoard from "@/components/casino/PlinkoBoard";
 type Risk = "low" | "mid" | "high";
 const ROW_OPTIONS = [8, 12, 16] as const;
 
-/** Haqiqiy plinko to'lov jadvallari (chetlari — yuqori, o'rtasi — 0) */
+/** To'lov jadvallari: shar har qoziqda 50/50 chapga yoki o'ngga ketadi (binomial taqsimot) */
 const TABLES: Record<number, Record<Risk, number[]>> = {
   8: {
-    low: [3.2, 1.9, 1.4, 1.1, 0, 1.1, 1.4, 1.9, 3.2],
-    mid: [8, 3, 1.6, 1.1, 0, 1.1, 1.6, 3, 8],
-    high: [24, 6, 2, 1.1, 0, 1.1, 2, 6, 24],
+    low: [3.3, 1.95, 1.44, 1.13, 0, 1.13, 1.44, 1.95, 3.3], // qaytim 95.7%
+    mid: [7.1, 2.6, 1.41, 0.97, 0, 0.97, 1.41, 2.6, 7.1], // qaytim 95.1%
+    high: [15, 3.9, 1.29, 0.71, 0, 0.71, 1.29, 3.9, 15], // qaytim 95.4%
   },
   12: {
-    low: [5, 2.6, 1.8, 1.4, 1.1, 1.05, 0, 1.05, 1.1, 1.4, 1.8, 2.6, 5],
-    mid: [16, 6, 3, 1.8, 1.2, 1.05, 0, 1.05, 1.2, 1.8, 3, 6, 16],
-    high: [60, 14, 5, 2, 1.2, 1.05, 0, 1.05, 1.2, 2, 5, 14, 60],
+    low: [5.3, 2.8, 1.91, 1.49, 1.17, 1.12, 0, 1.12, 1.17, 1.49, 1.91, 2.8, 5.3], // qaytim 95.7%
+    mid: [15, 5.6, 2.8, 1.67, 1.11, 0.97, 0, 0.97, 1.11, 1.67, 2.8, 5.6, 15], // qaytim 95.3%
+    high: [48, 11, 4, 1.61, 0.97, 0.85, 0, 0.85, 0.97, 1.61, 4, 11, 48], // qaytim 95.3%
   },
   16: {
-    low: [8, 4, 2.4, 1.7, 1.4, 1.2, 1.1, 1.05, 0, 1.05, 1.1, 1.2, 1.4, 1.7, 2.4, 4, 8],
-    mid: [40, 12, 6, 3, 1.8, 1.3, 1.1, 1.05, 0, 1.05, 1.1, 1.3, 1.8, 3, 6, 12, 40],
-    high: [180, 40, 12, 5, 2, 1.3, 1.1, 1.05, 0, 1.05, 1.1, 1.3, 2, 5, 12, 40, 180],
+    low: [8.4, 4.2, 2.5, 1.78, 1.46, 1.25, 1.15, 1.1, 0, 1.1, 1.15, 1.25, 1.46, 1.78, 2.5, 4.2, 8.4], // qaytim 95.5%
+    mid: [39, 12, 5.8, 2.9, 1.74, 1.26, 1.06, 1.01, 0, 1.01, 1.06, 1.26, 1.74, 2.9, 5.8, 12, 39], // qaytim 95.4%
+    high: [160, 36, 11, 4.4, 1.78, 1.16, 0.98, 0.93, 0, 0.93, 0.98, 1.16, 1.78, 4.4, 11, 36, 160], // qaytim 95.6%
   },
 };
 
@@ -66,22 +66,9 @@ export default function Plinko() {
     if (!canPlay) return;
     setBusy(true);
     setWon(null);
-    const winning = riggedWin("plinko");
-    const idxs = mults.map((_, i) => i);
-    const winIdx = idxs.filter((i) => mults[i] > 0);
-    const loseIdx = idxs.filter((i) => mults[i] === 0);
-    // Yutuqda chetlarga yaqinlik ehtimoli kichik (haqiqiy plinko taqsimoti)
-    let target: number;
-    if (winning) {
-      const r = Math.random();
-      const sorted = [...winIdx].sort((a, b) => mults[a] - mults[b]);
-      const zone = r < 0.72 ? sorted.slice(0, Math.ceil(sorted.length * 0.6))
-        : r < 0.95 ? sorted.slice(Math.ceil(sorted.length * 0.5))
-        : sorted.slice(-2);
-      target = zone[Math.floor(Math.random() * zone.length)];
-    } else {
-      target = loseIdx[Math.floor(Math.random() * loseIdx.length)];
-    }
+    // shar har qatorda teng ehtimol bilan chapga yoki o'ngga sakraydi
+    let target = 0;
+    for (let i = 0; i < rows; i++) target += randInt(2);
     sfx.spin();
     setDrop({ id: ++idRef.current, target });
   };
@@ -91,7 +78,7 @@ export default function Plinko() {
     setLast((l) => [mult, ...l].slice(0, 8));
     const w = await settle(mult);
     setAmount(w);
-    setWon(mult > 0);
+    setWon(mult >= 1);
     setBusy(false);
   };
 

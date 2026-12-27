@@ -142,7 +142,7 @@ export default function PlinkoBoard({ rows, mults, width, drop, onLanded, onPeg 
         const idx = clamp(Math.floor(b.x / bucketW), 0, buckets - 1);
         flashRef.current = { idx, t: 1 };
         partRef.current.push(...spawnBurst(bucketW * (idx + 0.5), bucketTop + 10, 22,
-          mults[idx] > 0 ? ["#ffd766", "#39c46f", "#fff3c4"] : ["#8aa0b5", "#4b5b6b"], 300));
+          mults[idx] >= 1 ? ["#ffd766", "#39c46f", "#fff3c4"] : ["#8aa0b5", "#4b5b6b"], 300));
         onLanded(idx);
       }
     }
@@ -186,7 +186,7 @@ export default function PlinkoBoard({ rows, mults, width, drop, onLanded, onPeg 
     for (let i = 0; i < buckets; i++) {
       const x = i * bucketW + 2;
       const w = bucketW - 4;
-      const win = mults[i] > 0;
+      const win = mults[i] >= 1;
       const fl = flashRef.current?.idx === i ? flashRef.current.t : 0;
       const grd = ctx.createLinearGradient(0, bucketTop, 0, bucketTop + 30);
       if (fl > 0) {

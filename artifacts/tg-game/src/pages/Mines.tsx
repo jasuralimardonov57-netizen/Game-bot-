@@ -7,7 +7,7 @@ import { XGREEN } from "@/lib/theme-context";
 import { usePlayer } from "@/lib/player-context";
 import { useTheme, pageBg, GAME_BG } from "@/lib/theme-context";
 import { placeBet } from "@/lib/api";
-import { riggedLose } from "@/lib/odds";
+import { randInt } from "@/lib/fair";
 import GameHeader from "@/components/GameHeader";
 import TableFrame from "@/components/casino/TableFrame";
 import Sym from "@/components/casino/Sym";
@@ -17,18 +17,18 @@ import { useU } from "@/lib/ui-i18n";
 const SIZE = 25;
 const MINE_OPTIONS = [3, 5, 7, 10];
 
-/** Har bir ochilgan olmos uchun koeffitsiyent (uy foydasi ~5%) */
+/** Har bir ochilgan olmos uchun koeffitsiyent: haqiqiy ehtimol × 0.96 */
 function multiplier(mines: number, opened: number) {
   let m = 1;
   for (let i = 0; i < opened; i++) {
     m *= (SIZE - i) / (SIZE - mines - i);
   }
-  return Math.max(1, m * 0.99);
+  return Math.max(1, m * 0.96);
 }
 
 function pickMines(count: number) {
   const set = new Set<number>();
-  while (set.size < count) set.add(Math.floor(Math.random() * SIZE));
+  while (set.size < count) set.add(randInt(SIZE));
   return set;
 }
 
@@ -49,8 +49,6 @@ export default function Mines() {
   const [prize, setPrize] = useState(0);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  // Uy foydasi: 69% raundda bomba oldindan belgilangan qadamda chiqadi
-  const [loseAt, setLoseAt] = useState<number>(Number.POSITIVE_INFINITY);
   const [shown, setShown] = useState<number[]>([]);   // ketma-ket ochiladigan bombalar
   const [shake, setShake] = useState(0);
 
@@ -78,7 +76,6 @@ export default function Mines() {
     stakeRef.current = eff.amount;
     settledRef.current = false;
     setBombs(pickMines(mines));
-    setLoseAt(riggedLose("mines") ? 1 + Math.floor(Math.random() * 3) : Number.POSITIVE_INFINITY);
     setOpened([]);
     setBoom(null);
     setPrize(0);
@@ -113,16 +110,9 @@ export default function Mines() {
 
   const openCell = (i: number) =>{
     if (state !== "playing" || opened.includes(i) || busy) return;
-    const forcedBoom = opened.length + 1 === loseAt;
-    if (forcedBoom || bombs.has(i)) {
-      let allBombs = bombs;
-      if (!bombs.has(i)) {
-        // mina soni o'zgarmasin: bitta yopiq minani bosilgan katakka ko'chiramiz
-        const arr = [...bombs];
-        arr.splice(0, 1, i);
-        allBombs = new Set(arr);
-        setBombs(allBombs);
-      }
+    // minalar raund boshida joylashadi va o'zgarmaydi
+    if (bombs.has(i)) {
+      const allBombs = bombs;
       setBoom(i);
       sfx.lose();
       setShake(1);
