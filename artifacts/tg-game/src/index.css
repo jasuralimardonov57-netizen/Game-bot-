@@ -1,0 +1,1279 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --font-sans: var(--app-font-sans);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+:root {
+  --background: 214 78% 17%;
+  --foreground: 0 0% 100%;
+  --border: 212 60% 38%;
+  --input: 214 70% 24%;
+  --ring: 28 100% 52%;
+  --card: 213 72% 26%;
+  --card-foreground: 0 0% 100%;
+  --primary: 28 100% 52%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 212 66% 32%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 213 66% 24%;
+  --muted-foreground: 210 50% 80%;
+  --accent: 45 100% 55%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 80% 55%;
+  --destructive-foreground: 0 0% 100%;
+  --app-font-sans: 'Manrope', 'Inter', sans-serif;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * { @apply border-border; box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    /* Telegram mini app: sahifa o'zi scroll qilmaydi -> fixed elementlar qimirlamaydi */
+    position: fixed;
+    inset: 0;
+    height: var(--app-vh, 100dvh);
+    overflow: hidden;
+    touch-action: pan-y;
+    /* Telegram tugmalari uchun joy body'da — #root (scroll konteyner) aynan ulardan pastda boshlanadi */
+    padding-top: var(--tg-top, 0px);
+    box-sizing: border-box;
+  }
+  #root {
+    height: var(--app-h);
+    padding-top: 0;
+    box-sizing: border-box;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* ── Animations ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(167,139,250,0.6); }
+  70% { box-shadow: 0 0 0 14px rgba(167,139,250,0); }
+  100% { box-shadow: 0 0 0 0 rgba(167,139,250,0); }
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-6px) rotate(-3deg); }
+  40% { transform: translateX(6px) rotate(3deg); }
+  60% { transform: translateX(-4px) rotate(-2deg); }
+  80% { transform: translateX(4px) rotate(2deg); }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes glow-green {
+  0%,100% { box-shadow: 0 0 16px rgba(16,185,129,0.5); }
+  50% { box-shadow: 0 0 32px rgba(16,185,129,0.9); }
+}
+@keyframes glow-red {
+  0%,100% { box-shadow: 0 0 16px rgba(239,68,68,0.5); }
+  50% { box-shadow: 0 0 32px rgba(239,68,68,0.9); }
+}
+@keyframes slide-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes spin-fast {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes orbit {
+  from { transform: rotate(0deg) translateX(80px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(80px) rotate(-360deg); }
+}
+@keyframes twinkle {
+  0%,100% { opacity: 0.2; }
+  50% { opacity: 0.8; }
+}
+
+.float-anim { animation: float 3s ease-in-out infinite; }
+.pulse-ring { animation: pulse-ring 1.8s ease-out infinite; }
+.shake-anim { animation: shake 0.5s ease-in-out; }
+.pop-in { animation: pop-in 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+.glow-green { animation: glow-green 1.5s ease-in-out infinite; }
+.glow-red { animation: glow-red 1.5s ease-in-out infinite; }
+.slide-up { animation: slide-up 0.3s ease-out forwards; }
+.spin-fast { animation: spin-fast 0.08s linear infinite; }
+
+/* Scrollbar hide */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── PRO / VIP polish ── */
+@keyframes sheen {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  55%, 100% { transform: translateX(220%) skewX(-18deg); }
+}
+@keyframes gold-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.pro-sheen { position: relative; }
+.pro-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+  animation: sheen 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.gold-text {
+  background: linear-gradient(90deg, #fde68a, #f59e0b, #fff7d6, #f59e0b);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shift 4s ease-in-out infinite;
+}
+.pro-tile { position: relative; }
+.pro-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgba(255,255,255,0.18) 0%, transparent 45%);
+  pointer-events: none;
+}
+.pro-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(251,191,36,0.28);
+  pointer-events: none;
+}
+.pro-glass {
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+}
+
+/* ── REAL CASINO MOTION ── */
+@keyframes bulb-run {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+.bulb-run { animation: bulb-run 0.5s ease-in-out infinite; }
+
+@keyframes pointer-tick {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-9deg); }
+}
+.pointer-tick { animation: pointer-tick 0.09s ease-in-out infinite; transform-origin: 50% 0; }
+
+@keyframes dice-bounce {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-26px) scale(1.06); }
+  55% { transform: translateY(0) scale(0.97); }
+  70% { transform: translateY(-9px) scale(1.02); }
+  85% { transform: translateY(0) scale(0.99); }
+  100% { transform: translateY(0) scale(1); }
+}
+.dice-bounce { animation: dice-bounce 1.35s cubic-bezier(0.3, 0.7, 0.2, 1); }
+
+@keyframes ballRun {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-2160deg); }
+}
+
+@keyframes card-deal {
+  0% { transform: translate(38px, -60px) rotate(22deg) scale(0.8); opacity: 0; }
+  70% { opacity: 1; }
+  100% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+}
+.card-deal { animation: card-deal 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.05) backwards; }
+
+@keyframes coin-pop {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(-34px) scale(1.1); opacity: 0; }
+}
+.coin-pop { animation: coin-pop 0.9s ease-out forwards; }
+
+
+/* ===== Performance & animatsiya optimizatsiyasi ===== */
+
+/* Barcha animatsiyalar GPU (compositor) da ishlasin — 60 FPS uchun */
+.animate-spin,
+.animate-pulse,
+.animate-bounce,
+.animate-ping,
+[class*="animate-"] {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+/* O'yin stollari va kartalar — layout/paint izolyatsiyasi (reflow kamayadi) */
+.game-surface,
+.sfx-panel {
+  contain: layout paint style;
+  transform: translateZ(0);
+}
+
+/* Natija oynasi silliq chiqishi */
+@keyframes sfxPanelIn {
+  from { opacity: 0; transform: translate3d(-50%, 14px, 0) scale(0.97); }
+  to   { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+}
+.sfx-panel { animation: sfxPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Yutuq pulsatsiyasi — faqat transform/opacity (paint yo'q) */
+@keyframes winPulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50%      { transform: scale(1.06); filter: brightness(1.25); }
+}
+.win-pulse { animation: winPulse 0.7s ease-in-out 2; will-change: transform; }
+
+/* Silliq scroll va mobil tap kechikishini yo'qotish */
+html { scroll-behavior: smooth; }
+:root { --app-vh: 100dvh; }
+:root { --app-h: calc(var(--app-vh, 100dvh) - var(--tg-top, 0px)); }
+button, [role="button"], a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Foydalanuvchi animatsiyani kamaytirishni tanlasa — hurmat qilamiz */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ── Tezlik uchun: animatsiyalar GPU'da ishlasin, qotib qolmasin ── */
+.float-anim, .pulse-ring, .spin-fast, .bulb-run, .pointer-tick,
+.card-deal, .coin-pop, .pro-tile, .sfx-panel {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+/* Suratlar tiniq ko'rinsin */
+img { image-rendering: -webkit-optimize-contrast; }
+.dice-scene { transform-style: flat; }
+.crisp-img { image-rendering: auto; filter: saturate(1.12) contrast(1.08); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── PRO tugma animatsiyasi (1win uslubi) ── */
+.pro-btn {
+  transition: transform .12s cubic-bezier(.2,.8,.3,1), box-shadow .12s ease, filter .12s ease;
+  will-change: transform;
+}
+.pro-btn:active:not(:disabled) { transform: translateY(5px) scale(.985); filter: brightness(1.12); }
+.pro-btn-shine {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: proShine 2.6s ease-in-out infinite;
+}
+@keyframes proShine { 0%,60% { transform: translateX(-120%);} 100% { transform: translateX(120%);} }
+
+/* barcha bosiladigan elementlar uchun yumshoq javob */
+button:not(:disabled) { transition: transform .11s cubic-bezier(.2,.8,.3,1), filter .11s ease; }
+button:not(:disabled):active { transform: scale(.955); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pro-btn-shine { animation: none; }
+}
+
+/* ═══════════════ 1XBET uslubidagi PRO FX qatlami ═══════════════ */
+
+/* Ochilish popi (modal, dropdown) */
+@keyframes popIn {
+  0%   { opacity: 0; transform: translateY(8px) scale(.92); }
+  60%  { opacity: 1; transform: translateY(0) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.pop-in { animation: popIn .26s cubic-bezier(.2,.9,.3,1.2) both; }
+
+/* Oltin/neon porlash puls */
+@keyframes glowPulse {
+  0%,100% { text-shadow: 0 0 12px currentColor; transform: scale(1); }
+  50%     { text-shadow: 0 0 30px currentColor; transform: scale(1.05); }
+}
+.glow-pulse { animation: glowPulse 1.1s ease-in-out infinite; }
+
+/* Panel ustidan o'tuvchi nur */
+@keyframes fxShine {
+  0%   { transform: translateX(-140%) skewX(-18deg); }
+  100% { transform: translateX(240%) skewX(-18deg); }
+}
+.fx-shine {
+  position: absolute; top: 0; bottom: 0; width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
+  animation: fxShine 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Konfetti tushishi */
+@keyframes confettiFall {
+  0%   { transform: translateY(-12vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(108vh) rotate(720deg); opacity: .15; }
+}
+.fx-confetti {
+  position: absolute; top: -10vh;
+  animation-name: confettiFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* Tanga yomg'iri */
+@keyframes coinFall {
+  0%   { transform: translateY(-14vh) rotateY(0deg) scale(.9); opacity: 1; }
+  100% { transform: translateY(110vh) rotateY(900deg) scale(1); opacity: .2; }
+}
+.fx-coin {
+  position: absolute; top: -12vh;
+  animation-name: coinFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 0 8px rgba(255,207,74,.7));
+  will-change: transform;
+}
+
+/* Odometr raqami yangilanishi */
+@keyframes odoUp {
+  0%   { transform: translateY(6px); opacity: .5; filter: brightness(1.6); }
+  100% { transform: translateY(0); opacity: 1; filter: brightness(1); }
+}
+.odo-up { display: inline-block; animation: odoUp .32s ease-out; }
+
+/* Bosilganda oltin halqa (tap feedback) */
+@keyframes tapRing {
+  0%   { box-shadow: 0 0 0 0 rgba(255,207,74,.55); }
+  100% { box-shadow: 0 0 0 14px rgba(255,207,74,0); }
+}
+.tap-glow:active { animation: tapRing .45s ease-out; }
+
+/* O'yin kartochkasi: nur yugurishi + ko'tarilish */
+.pro-tile { position: relative; }
+.pro-tile::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.20) 50%, transparent 62%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+.pro-tile:active::after { animation: fxShine .55s ease-out; }
+.pro-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.5); }
+
+/* "LIVE"/HOT belgisi puls */
+@keyframes badgePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.6); }
+  50%     { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+}
+.badge-pulse { animation: badgePulse 1.6s ease-in-out infinite; }
+
+/* Koeffitsiyent o'sishi (aviator/limbo/crash) */
+@keyframes multTick {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.mult-tick { animation: multTick .22s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-shine, .fx-confetti, .fx-coin, .glow-pulse, .badge-pulse { animation: none !important; }
+}
+
+
+/* ── WinFx suratcha jonlanishi ── */
+@keyframes fxPopImg {
+  0%   { transform: scale(0.5) rotate(-12deg); opacity: 0; }
+  55%  { transform: scale(1.14) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.fx-pop-img { animation: fxPopImg 0.6s cubic-bezier(.2,.8,.2,1) both, fxFloat 2.4s ease-in-out 0.6s infinite; }
+@keyframes fxFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-5px) scale(1.03); }
+}
+
+/* ── Jonli suhbat: ovoz yozish pulsi ── */
+@keyframes recPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+  70%  { box-shadow: 0 0 0 16px rgba(239,68,68,0); }
+  100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+}
+.rec-pulse { animation: recPulse 1.4s ease-out infinite; }
+@keyframes vuBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50%      { transform: scaleY(1); }
+}
+.vu-bar { transform-origin: center bottom; animation: vuBar 0.7s ease-in-out infinite; }
+
+/* ── Sekin aylanuvchi oltin charx (hero banner) ── */
+@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.spin-slow { animation: spinSlow 14s linear infinite; }
+
+/* ══════════════════════════════════════════════
+   TIRIK ORQA FON (har o'yin uchun o'ziga xos)
+   ══════════════════════════════════════════════ */
+.live-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: 0.5;
+}
+
+/* ambiyent nur dog'lari */
+.live-blob {
+  position: absolute;
+  width: 62vw; height: 62vw;
+  max-width: 520px; max-height: 520px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.28;
+  animation: blobDrift 18s ease-in-out infinite;
+}
+.live-blob-2 { animation-duration: 24s; animation-delay: -6s; opacity: 0.22; }
+.live-blob-3 { animation-duration: 30s; animation-delay: -12s; opacity: 0.18; }
+@keyframes blobDrift {
+  0%,100% { transform: translate3d(0,0,0) scale(1); }
+  33%     { transform: translate3d(6%, -5%, 0) scale(1.12); }
+  66%     { transform: translate3d(-5%, 6%, 0) scale(0.94); }
+}
+
+/* aylanuvchi nur (kazino projektorlari) */
+.live-rays {
+  position: absolute;
+  left: 50%; top: -30%;
+  width: 180vmax; height: 180vmax;
+  margin-left: -90vmax;
+  background: repeating-conic-gradient(from 0deg,
+    rgba(255,255,255,0.055) 0deg 7deg, transparent 7deg 22deg);
+  animation: raySpin 46s linear infinite;
+  opacity: 0.5;
+}
+@keyframes raySpin { to { transform: rotate(360deg); } }
+
+/* siljib boruvchi neon to'r */
+.live-grid {
+  position: absolute; inset: -40%;
+  background-image:
+    linear-gradient(rgba(120,190,255,0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,190,255,0.12) 1px, transparent 1px);
+  background-size: 46px 46px;
+  animation: gridScroll 12s linear infinite;
+  opacity: 0.5;
+}
+@keyframes gridScroll { to { transform: translate3d(46px, 46px, 0); } }
+
+/* tutun / bulut (aviator, dragon) */
+.live-smoke {
+  position: absolute; inset: -20%;
+  background:
+    radial-gradient(45% 30% at 20% 30%, rgba(255,255,255,0.10), transparent 70%),
+    radial-gradient(40% 26% at 75% 60%, rgba(255,255,255,0.08), transparent 70%),
+    radial-gradient(35% 22% at 45% 85%, rgba(255,255,255,0.07), transparent 70%);
+  animation: smokeMove 26s ease-in-out infinite alternate;
+}
+@keyframes smokeMove {
+  from { transform: translate3d(-4%, 0, 0) scale(1); }
+  to   { transform: translate3d(6%, -4%, 0) scale(1.1); }
+}
+
+/* miltillovchi yulduzlar */
+.live-stars { position: absolute; inset: 0; }
+.live-stars i {
+  position: absolute; border-radius: 50%;
+  background: #fff7d6;
+  box-shadow: 0 0 8px rgba(255,240,180,0.9);
+  animation: starTwinkle 2.8s ease-in-out infinite;
+}
+@keyframes starTwinkle {
+  0%,100% { opacity: 0.15; transform: scale(0.7); }
+  50%     { opacity: 1;    transform: scale(1.25); }
+}
+
+/* ko'tarilayotgan pufakchalar */
+.live-bubbles {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 15% 100%, rgba(255,255,255,0.16) 0 6px, transparent 7px),
+    radial-gradient(circle at 42% 100%, rgba(255,255,255,0.12) 0 9px, transparent 10px),
+    radial-gradient(circle at 68% 100%, rgba(255,255,255,0.14) 0 5px, transparent 6px),
+    radial-gradient(circle at 88% 100%, rgba(255,255,255,0.10) 0 11px, transparent 12px);
+  animation: bubbleRise 15s linear infinite;
+}
+@keyframes bubbleRise {
+  from { transform: translateY(0); opacity: 0.9; }
+  to   { transform: translateY(-115vh); opacity: 0; }
+}
+
+/* uchib yuruvchi o'yin belgilari (rasm) */
+.live-sym {
+  position: absolute;
+  bottom: -12vh;
+  object-fit: contain;
+  opacity: 0.55;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+  animation-name: symRise, symSpin;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  will-change: transform;
+}
+@keyframes symRise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  10%  { opacity: 0.55; }
+  85%  { opacity: 0.4; }
+  100% { transform: translate3d(var(--drift, 0px), -122vh, 0); opacity: 0; }
+}
+@keyframes symSpin {
+  from { rotate: 0deg; }
+  to   { rotate: var(--spin, 360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-bg { display: none; }
+}
+
+/* ══ O'yinga xos "tirik" harakatlar ══ */
+@keyframes idleFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes idleBob   { 0%,100% { transform: translateY(0) rotate(-4deg) } 50% { transform: translateY(-9px) rotate(4deg) } }
+@keyframes idleTilt  { 0%,100% { transform: rotate(-7deg) scale(1) } 50% { transform: rotate(7deg) scale(1.06) } }
+@keyframes idleGlow  { 0%,100% { filter: drop-shadow(0 0 4px rgba(251,191,36,.45)) } 50% { filter: drop-shadow(0 0 16px rgba(251,191,36,.95)) } }
+@keyframes idleFlick { 0%,100% { opacity: 1 } 45% { opacity: .72 } }
+.idle-float { animation: idleFloat 2.6s ease-in-out infinite; }
+.idle-bob   { animation: idleBob 2.2s ease-in-out infinite; }
+.idle-tilt  { animation: idleTilt 3s ease-in-out infinite; }
+.idle-glow  { animation: idleGlow 2s ease-in-out infinite; }
+.idle-flick { animation: idleFlick 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .idle-float, .idle-bob, .idle-tilt, .idle-glow, .idle-flick { animation: none !important; }
+}
+
+/* ══════ YAGONA ANIMATSIYA RITMI (barcha o'yinlar bir xil) ══════ */
+:root {
+  --m-press: 160ms;
+  --m-base: 220ms;
+  --m-reveal: 320ms;
+  --m-spin: 1600ms;
+  --m-banner: 300ms;
+  --m-ease: cubic-bezier(.2,.8,.25,1);
+  --m-ease-spin: cubic-bezier(0.16,0.76,0.06,1);
+}
+
+@layer base {
+  .transition-all, .transition-transform, .transition-colors {
+    transition-duration: var(--m-base);
+    transition-timing-function: var(--m-ease);
+  }
+  button, [role="button"] {
+    transition: transform var(--m-press) var(--m-ease),
+                filter var(--m-press) var(--m-ease),
+                opacity var(--m-press) var(--m-ease);
+  }
+  button:active:not(:disabled), [role="button"]:active {
+    transform: scale(0.96);
+    filter: brightness(1.08);
+  }
+}
+
+/* natija banneri — hamma o'yinda bir xil */
+@keyframes bannerPop {
+  0%   { opacity: 0; transform: translateY(10px) scale(.96); }
+  60%  { opacity: 1; transform: translateY(0) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fx-banner { animation: bannerPop var(--m-banner) var(--m-ease) both; }
+.fx-banner-shine {
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: bannerShine 900ms var(--m-ease) 120ms 1;
+}
+@keyframes bannerShine { to { transform: translateX(120%); } }
+
+/* katak/karta ochilishi — hamma o'yinda bir xil */
+@keyframes fxReveal {
+  from { opacity: 0; transform: scale(.86) rotateX(35deg); }
+  to   { opacity: 1; transform: scale(1) rotateX(0); }
+}
+.fx-reveal { animation: fxReveal var(--m-reveal) var(--m-ease) both; }
+
+@keyframes fxPop { 0% { transform: scale(.9) } 55% { transform: scale(1.08) } 100% { transform: scale(1) } }
+.fx-pop { animation: fxPop var(--m-reveal) var(--m-ease) both; }
+
+@keyframes fxShake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }
+.fx-shake { animation: fxShake var(--m-reveal) var(--m-ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-banner, .fx-reveal, .fx-pop, .fx-shake, .fx-banner-shine { animation: none !important; }
+}
+
+/* Telegram viewport balandligi bo'yicha ekran balandligi */
+.min-h-screen { min-height: var(--app-h); }
+#root .h-screen { height: var(--app-h); }
+
+/* LIVE PVP tugmasi pulsi */
+@keyframes pvpPulse {
+  0%, 100% { box-shadow: 0 10px 28px rgba(255,77,77,0.45); }
+  50% { box-shadow: 0 10px 34px rgba(255,77,77,0.85), 0 0 0 4px rgba(255,77,77,0.18); }
+}
+.pvp-pulse { animation: pvpPulse 1.6s ease-in-out infinite; will-change: box-shadow; }
+@media (prefers-reduced-motion: reduce) { .pvp-pulse { animation: none; } }
+
+/* LIVE PVP — skeleton loader */
+.skeleton-shimmer {
+  background: linear-gradient(100deg, rgba(255,255,255,0.04) 30%, rgba(255,214,102,0.13) 50%, rgba(255,255,255,0.04) 70%);
+  background-size: 220% 100%;
+  animation: skelShimmer 1.25s linear infinite;
+  will-change: background-position;
+}
+@keyframes skelShimmer { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-shimmer { animation: none; } }
+
+/* ══════════ LIVE ARENA — har bir o'yin uchun jonli animatsiya ══════════ */
+.lfx { position: relative; overflow: hidden; }
+.lfx > img { width: 100%; height: 100%; object-fit: cover; display: block; will-change: transform; }
+
+@keyframes lfxZoom  { 0%,100% { transform: scale(1) } 50% { transform: scale(1.12) } }
+@keyframes lfxPanX  { 0%,100% { transform: scale(1.14) translateX(-3%) } 50% { transform: scale(1.14) translateX(3%) } }
+@keyframes lfxPanY  { 0%,100% { transform: scale(1.14) translateY(-3%) } 50% { transform: scale(1.14) translateY(3%) } }
+@keyframes lfxTilt  { 0%,100% { transform: scale(1.1) rotate(-1.6deg) } 50% { transform: scale(1.1) rotate(1.6deg) } }
+@keyframes lfxSway  { 0%,100% { transform: scale(1.12) translate(-2%, 1%) } 50% { transform: scale(1.12) translate(2%, -1%) } }
+@keyframes lfxPulse { 0%,100% { transform: scale(1.02); filter: saturate(1) } 50% { transform: scale(1.09); filter: saturate(1.35) } }
+
+/* --lfx-scale: ekran/qurilma profiliga qarab animatsiya tezligi (screen.ts -> fxStyle) */
+.lfx { --lfx-scale: 1; }
+.lfx-zoom  > img { animation: lfxZoom  calc(7s * var(--lfx-scale)) ease-in-out infinite; }
+.lfx-panx  > img { animation: lfxPanX  calc(9s * var(--lfx-scale)) ease-in-out infinite; }
+.lfx-pany  > img { animation: lfxPanY  calc(9s * var(--lfx-scale)) ease-in-out infinite; }
+.lfx-tilt  > img { animation: lfxTilt  calc(6s * var(--lfx-scale)) ease-in-out infinite; }
+.lfx-sway  > img { animation: lfxSway  calc(8s * var(--lfx-scale)) ease-in-out infinite; }
+.lfx-pulse > img { animation: lfxPulse calc(5s * var(--lfx-scale)) ease-in-out infinite; }
+
+/* yorug'lik yugurishi */
+.lfx::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: lfxShine 4.5s ease-in-out infinite;
+}
+@keyframes lfxShine { 0% { transform: translateX(-130%) } 55%,100% { transform: translateX(130%) } }
+
+/* emoji belgisi — har xil harakat */
+@keyframes fxSpin  { to { transform: rotate(360deg) } }
+@keyframes fxBob   { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+@keyframes fxWob   { 0%,100% { transform: rotate(-12deg) } 50% { transform: rotate(12deg) } }
+@keyframes fxBeat  { 0%,100% { transform: scale(1) } 45% { transform: scale(1.25) } }
+@keyframes fxFly   { 0% { transform: translate(0,0) } 50% { transform: translate(6px,-8px) } 100% { transform: translate(0,0) } }
+.fx-spin { animation: fxSpin 3.2s linear infinite; }
+.fx-bob  { animation: fxBob 1.8s ease-in-out infinite; }
+.fx-wob  { animation: fxWob 1.2s ease-in-out infinite; }
+.fx-beat { animation: fxBeat 1.4s ease-in-out infinite; }
+.fx-fly  { animation: fxFly 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lfx > img, .lfx::after, .fx-spin, .fx-bob, .fx-wob, .fx-beat, .fx-fly { animation: none !important; }
+}
+
+@keyframes liveDot { 0%,100% { opacity: 1; transform: scale(1) } 50% { opacity: 0.35; transform: scale(0.7) } }
+.live-dot { display: inline-block; animation: liveDot 1.1s ease-in-out infinite; }
+
+/* ── Doim ko'rinadigan tikish paneli ── */
+.bet-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  width: calc(100% + 16px);
+  margin: 4px -8px 0;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 22px 22px 0 0;
+  background: linear-gradient(180deg, rgba(10,14,24,0.78), rgba(4,6,12,0.96));
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border-top: 1px solid rgba(247,201,72,0.45);
+  box-shadow: 0 -12px 34px rgba(0,0,0,0.55), 0 -1px 18px rgba(247,201,72,0.18);
+  animation: dockIn .45s cubic-bezier(.2,1.3,.4,1) both;
+}
+.bet-dock .pro-btn, .bet-dock > * { position: relative; }
+@keyframes dockIn { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
+
+/* ── O'yin sahnasi: aylanuvchi oltin hoshiya + yaltirash ── */
+.game-stage { animation: stageIn .6s cubic-bezier(.2,1.2,.4,1) both; isolation: isolate; }
+.game-stage::before {
+  content: ""; position: absolute; inset: -60%; z-index: -1;
+  background: conic-gradient(from 0deg, transparent 0 70%, rgba(247,201,72,0.55) 80%, transparent 90%);
+  animation: stageSpin 5s linear infinite;
+}
+.game-stage::after {
+  content: ""; position: absolute; inset: 1.5px; z-index: -1; border-radius: inherit;
+  background: inherit;
+}
+@keyframes stageSpin { to { transform: rotate(360deg) } }
+@keyframes stageIn { from { transform: scale(.92) translateY(14px); opacity: 0; filter: blur(6px) } to { transform: none; opacity: 1; filter: none } }
+.ai-fab { animation: aiBob 2.4s ease-in-out infinite; }
+.ai-sheet { animation: dockIn .35s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes aiBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+
+/* Colorful shared game presentation; game mechanics remain in the pages. */
+:root {
+  --arcade-ink: oklch(0.98 0.015 95);
+  --arcade-muted: oklch(0.77 0.025 250);
+  --arcade-base: oklch(0.19 0.025 265);
+  --arcade-panel: oklch(0.25 0.032 265);
+  --arcade-line: oklch(0.46 0.035 260);
+  --arcade-focus: oklch(0.88 0.17 90);
+  --arcade-dark: oklch(0.14 0.018 265);
+  --arcade-highlight: oklch(1 0 0 / 18%);
+  --arcade-shadow: 0 6px 18px oklch(0.08 0.015 265 / 35%);
+}
+.arcade-gold { --arena-top: oklch(0.39 0.08 55); --arena-bottom: oklch(0.23 0.045 45); --arena-accent: oklch(0.86 0.17 90); --arena-secondary: oklch(0.71 0.16 45); }
+.arcade-blue { --arena-top: oklch(0.41 0.09 230); --arena-bottom: oklch(0.23 0.06 250); --arena-accent: oklch(0.82 0.13 205); --arena-secondary: oklch(0.63 0.17 255); }
+.arcade-green { --arena-top: oklch(0.4 0.08 165); --arena-bottom: oklch(0.22 0.05 170); --arena-accent: oklch(0.81 0.16 155); --arena-secondary: oklch(0.76 0.15 90); }
+.arcade-night { --arena-top: oklch(0.36 0.075 290); --arena-bottom: oklch(0.2 0.04 275); --arena-accent: oklch(0.79 0.14 325); --arena-secondary: oklch(0.77 0.12 215); }
+.arcade-forest { --arena-top: oklch(0.42 0.09 140); --arena-bottom: oklch(0.24 0.055 155); --arena-accent: oklch(0.86 0.18 120); --arena-secondary: oklch(0.74 0.17 55); }
+.arcade-dragon { --arena-top: oklch(0.4 0.12 25); --arena-bottom: oklch(0.23 0.065 15); --arena-accent: oklch(0.77 0.16 40); --arena-secondary: oklch(0.88 0.15 90); }
+.arcade-table {
+  padding: 3px; border-radius: 18px;
+  background: linear-gradient(135deg, var(--arena-accent), var(--arena-secondary));
+  box-shadow: var(--arcade-shadow);
+  animation: arcade-enter 320ms ease-out both;
+}
+.arcade-table-inner {
+  border-radius: 15px;
+  background: linear-gradient(155deg, var(--arena-top), var(--arena-bottom));
+  box-shadow: inset 0 1px 0 var(--arcade-highlight);
+}
+.arcade-title { border-radius: 8px; color: var(--arcade-dark); background: var(--arena-accent); box-shadow: 0 3px 0 var(--arena-secondary); letter-spacing: 0; }
+.arcade-lights { display: flex; justify-content: space-between; gap: 5px; padding: 2px 4px 10px; }
+.arcade-lights span { width: 6px; height: 6px; border-radius: 2px; background: var(--arena-accent); opacity: .8; }
+.arcade-lights span:nth-child(3n + 2) { background: var(--arena-secondary); }
+.arcade-lights.is-running span { animation: arcade-light 1.2s ease-in-out infinite; }
+.arcade-lights.is-running span:nth-child(3n + 2) { animation-delay: 150ms; }
+.arcade-lights.is-running span:nth-child(3n) { animation-delay: 300ms; }
+.arcade-bet { border-radius: 12px; background: var(--arcade-panel); border: 1px solid var(--arcade-line); box-shadow: var(--arcade-shadow); }
+.arcade-bet-label { color: var(--arcade-muted); letter-spacing: 0; }
+.arcade-chip-0 { --chip: oklch(0.47 0.13 235); --chip-edge: oklch(0.72 0.12 220); }
+.arcade-chip-1 { --chip: oklch(0.46 0.115 165); --chip-edge: oklch(0.76 0.14 155); }
+.arcade-chip-2 { --chip: oklch(0.49 0.14 320); --chip-edge: oklch(0.76 0.14 325); }
+.arcade-chip-3 { --chip: oklch(0.49 0.13 55); --chip-edge: oklch(0.8 0.14 75); }
+.arcade-chip-4 { --chip: oklch(0.46 0.16 25); --chip-edge: oklch(0.75 0.15 30); }
+.arcade-chip-5 { --chip: oklch(0.44 0.15 285); --chip-edge: oklch(0.74 0.12 285); }
+.arcade-chip {
+  position: relative; border-radius: 8px; color: var(--arcade-ink);
+  border: 1px solid var(--chip-edge); border-bottom-width: 3px;
+  background: linear-gradient(180deg, var(--chip), color-mix(in oklch, var(--chip), var(--arcade-dark) 22%));
+  box-shadow: inset 0 1px 0 var(--arcade-highlight); letter-spacing: 0;
+}
+.arcade-chip[aria-pressed="true"] { outline: 2px solid var(--arcade-focus); outline-offset: 1px; }
+.arcade-chip:disabled { opacity: .38; }
+.arcade-chip:hover:not(:disabled) { filter: brightness(1.15); }
+.arcade-chip:active:not(:disabled) { transform: translateY(2px); }
+.arcade-quick { border-radius: 8px; color: var(--arcade-ink); border: 1px solid var(--arcade-line); background: var(--arcade-base); letter-spacing: 0; }
+.arcade-input { border-radius: 8px; color: var(--arcade-ink); border: 1px solid var(--arcade-line); background: var(--arcade-dark); font-variant-numeric: tabular-nums; }
+.arcade-input:focus-visible, .arcade-quick:focus-visible, .arcade-chip:focus-visible { outline: 2px solid var(--arcade-focus); outline-offset: 2px; }
+@keyframes arcade-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes arcade-light { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .arcade-table, .arcade-lights.is-running span { animation: none; } }
+
+/* ===== Global bosish effekti (TapFx) ===== */
+.tapfx-ring {
+  position: fixed; z-index: 9999; pointer-events: none; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 9999px; border: 2px solid rgba(255,215,110,.9);
+  box-shadow: 0 0 12px rgba(255,200,80,.7);
+  animation: tapfxRing .55s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes tapfxRing { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(5.5); opacity: 0; } }
+.tapfx-spark {
+  position: fixed; z-index: 9999; pointer-events: none; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px;
+  border-radius: 9999px; background: radial-gradient(circle, #fff7d1, #fbbf24 60%, transparent);
+  animation: tapfxSpark .5s ease-out forwards;
+}
+@keyframes tapfxSpark { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(.2); opacity: 0; } }
+
+/* ===== Sahifa kirish animatsiyasi ===== */
+.page-enter { animation: pageEnter .38s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes pageEnter { 0% { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(4px); } 100% { opacity: 1; transform: none; filter: none; } }
+
+/* Tugmalar bosilganda chuqurroq "jonli" reaksiya */
+button:not(:disabled):active { transform: scale(.94) translateY(1px); filter: brightness(1.15); }
+@media (prefers-reduced-motion: reduce) { .page-enter, .tapfx-ring, .tapfx-spark { animation: none !important; } }
+
+/* ── Ixcham tikish paneli (telefon uchun) ── */
+.bet-dock { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
+.bp-input { height: 40px; border-radius: 12px; font-size: 17px; color: #fff; background: linear-gradient(180deg,#05070d,#11151f); border: 1px solid rgba(247,201,72,.35); box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+.bp-step { width: 34px; height: 40px; border-radius: 12px; font-size: 20px; font-weight: 900; color: #2b1c02; background: linear-gradient(180deg,#fff0b3,#d4af37 60%,#9a7414); box-shadow: 0 3px 0 #5a4208; transition: transform .1s; }
+.bp-step:active { transform: translateY(2px); box-shadow: 0 1px 0 #5a4208; }
+.bp-quick { height: 40px; padding: 0 9px; border-radius: 12px; font-size: 12px; font-weight: 900; color: #f7e59b; background: rgba(255,255,255,.06); border: 1px solid rgba(247,229,155,.25); }
+.bp-chip { --c: #1f6fe0; position: relative; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, var(--c) 0 52%, transparent 53%), repeating-conic-gradient(var(--c) 0 22.5deg, #fff 22.5deg 45deg);
+  box-shadow: 0 3px 0 rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.25); transition: transform .15s; }
+.bp-chip span { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #fff;
+  border: 1.5px dashed rgba(255,255,255,.6); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.bp-chip:active { transform: scale(.9); }
+.bp-chip[aria-pressed="true"] { transform: translateY(-4px); box-shadow: 0 6px 0 rgba(0,0,0,.4), 0 0 14px 3px rgba(255,213,74,.7), inset 0 0 0 2px #ffd54a; }
+.bp-chip-0 { --c: #1f6fe0; } .bp-chip-1 { --c: #16a34a; } .bp-chip-2 { --c: #9333ea; }
+.bp-chip-3 { --c: #ea580c; } .bp-chip-4 { --c: #dc2626; } .bp-chip-5 { --c: #111827; }
+
+/* ══════════ Pro 8-to'plam: har bir o'yinga alohida jonli muhit ══════════ */
+.ga-root { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ga-rays { position: absolute; left: 50%; top: 18%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--ga) 30%, transparent) 0 6deg, transparent 6deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 55%); mask: radial-gradient(circle, #000 0 18%, transparent 55%);
+  animation: gaSpin 40s linear infinite; opacity: .55; }
+.ga-grid { position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%;
+  background-image: linear-gradient(color-mix(in srgb, var(--ga) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ga) 55%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px; transform: perspective(380px) rotateX(62deg); transform-origin: bottom;
+  animation: gaGrid 2.6s linear infinite; opacity: .35;
+  -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }
+.ga-star { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 8px var(--ga), 0 0 2px #fff; animation: gaTwinkle 2.8s ease-in-out infinite; }
+.ga-bubble { position: absolute; bottom: -40px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.7), color-mix(in srgb, var(--ga) 35%, transparent) 45%, transparent 70%);
+  border: 1px solid color-mix(in srgb, var(--ga) 60%, transparent); animation: gaRise linear infinite; }
+.ga-smoke { position: absolute; width: 70vw; height: 40vw; border-radius: 50%; filter: blur(40px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ga) 45%, transparent), transparent 70%); animation: gaDrift ease-in-out infinite alternate; opacity: .5; }
+.ga-float { position: absolute; opacity: .22; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)) blur(.3px); animation: gaFloat ease-in-out infinite alternate; }
+.ga-vignette { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 40%, transparent 40%, rgba(0,0,0,.55) 100%); transition: box-shadow .4s; }
+.ga-live .ga-vignette { animation: gaHeart 1.1s ease-in-out infinite; }
+.ga-live .ga-rays { animation-duration: 8s; opacity: .8; }
+.ga-live .ga-grid { animation-duration: .9s; opacity: .55; }
+.ga-live .ga-float { opacity: .35; }
+@keyframes gaSpin { to { transform: rotate(360deg) } }
+@keyframes gaGrid { to { background-position: 0 44px, 0 44px } }
+@keyframes gaTwinkle { 0%,100% { opacity: .15; transform: scale(.6) } 50% { opacity: 1; transform: scale(1.3) } }
+@keyframes gaRise { 0% { transform: translateY(0) translateX(0) } 50% { transform: translateY(-55vh) translateX(14px) } 100% { transform: translateY(-115vh) translateX(-10px) } }
+@keyframes gaDrift { from { transform: translateX(-12vw) scale(1) } to { transform: translateX(18vw) scale(1.25) } }
+@keyframes gaFloat { from { transform: translateY(0) rotate(-8deg) } to { transform: translateY(-26px) rotate(10deg) } }
+@keyframes gaHeart { 0%,100% { box-shadow: inset 0 0 60px 0 color-mix(in srgb, var(--ga) 25%, transparent) } 18% { box-shadow: inset 0 0 120px 8px color-mix(in srgb, var(--ga) 55%, transparent) } 32% { box-shadow: inset 0 0 70px 0 color-mix(in srgb, var(--ga) 30%, transparent) } 46% { box-shadow: inset 0 0 110px 6px color-mix(in srgb, var(--ga) 50%, transparent) } }
+
+/* Haqiqiy suratli o'yin banneri */
+.gh-hero { position: relative; height: 96px; border-radius: 20px; overflow: hidden; isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--ga) 60%, transparent);
+  box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 24px color-mix(in srgb, var(--ga) 30%, transparent); animation: stageIn .5s cubic-bezier(.2,1.2,.4,1) both; }
+.gh-hero picture, .gh-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; animation: ghZoom 14s ease-in-out infinite alternate; }
+.gh-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(3,6,12,.92) 0%, rgba(3,6,12,.55) 55%, rgba(3,6,12,.15) 100%); }
+.gh-shine { position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; z-index: 0;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); animation: ghShine 3.6s ease-in-out infinite; }
+.gh-body { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; max-width: 64%; }
+.gh-kind { font-size: 9px; font-weight: 900; letter-spacing: .22em; color: var(--ga); text-shadow: 0 0 10px color-mix(in srgb, var(--ga) 70%, transparent); }
+.gh-title { font-size: 20px; line-height: 1.05; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+.gh-mult { position: absolute; right: 12px; bottom: 10px; padding: 4px 10px; border-radius: 999px; font-weight: 900; font-size: 15px; color: #1a1204;
+  background: linear-gradient(180deg, #fff3b0, #f7c948 55%, #b98c14); box-shadow: 0 3px 0 #5a4208, 0 0 16px rgba(247,201,72,.55); display: flex; align-items: baseline; gap: 4px; }
+.gh-mult-label { font-size: 8px; letter-spacing: .14em; opacity: .7; }
+.gh-live-dot { position: absolute; right: 12px; top: 10px; font-size: 9px; font-weight: 900; letter-spacing: .18em; color: #fff; padding: 3px 8px; border-radius: 999px;
+  background: #e11d48; box-shadow: 0 0 12px #e11d48; animation: ghBlink 1s steps(2) infinite; }
+.gh-live { box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 34px color-mix(in srgb, var(--ga) 60%, transparent); }
+@keyframes ghZoom { from { transform: scale(1.04) } to { transform: scale(1.16) translateX(-3%) } }
+@keyframes ghShine { 0%,55% { left: -60% } 100% { left: 130% } }
+@keyframes ghBlink { 50% { opacity: .45 } }
+
+/* Sahna — o'yinning o'z rangida, jonli paytda yurak urishi */
+.game-stage.has-acc::before { background: conic-gradient(from 0deg, transparent 0 70%, color-mix(in srgb, var(--ga) 80%, transparent) 80%, transparent 90%); }
+.game-stage.is-live { animation: stageBeat 1.1s ease-in-out infinite; }
+.game-stage.is-live::before { animation-duration: 1.4s; }
+@keyframes stageBeat { 0%,100% { transform: scale(1) } 18% { transform: scale(1.012) } 32% { transform: scale(1) } 46% { transform: scale(1.008) } }
+
+@media (max-width: 380px) { .gh-hero { height: 84px } .gh-title { font-size: 17px } }
+@media (prefers-reduced-motion: reduce) {
+  .ga-root *, .gh-hero *, .game-stage.is-live { animation: none !important; }
+}
+
+/* Baliq ovi hovuzi */
+.fh-rays { position: absolute; inset: -20% -10% 30%; background: repeating-linear-gradient(100deg, rgba(255,255,255,.10) 0 14px, transparent 14px 46px); filter: blur(3px); animation: fhRay 6s ease-in-out infinite alternate; }
+.fh-sand { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: radial-gradient(120% 100% at 50% 100%, rgba(214,180,110,.45), transparent 70%); }
+.fh-bub { position: absolute; bottom: -12px; border-radius: 50%; border: 1px solid rgba(255,255,255,.55); background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.7), transparent 60%); animation: fhRise linear infinite; }
+.fh-demo { position: absolute; left: -15%; animation: fhSwim linear infinite; opacity: .9; }
+.fh-cta { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 11px; font-weight: 900; letter-spacing: .16em; color: #fff;
+  background: rgba(0,0,0,.45); border: 1px solid color-mix(in srgb, var(--ga) 70%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--ga) 45%, transparent); animation: ghBlink 1.6s ease-in-out infinite; }
+.fh-splash { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; border: 3px solid #fff3b0; animation: fhSplash .35s ease-out forwards; pointer-events: none; }
+@keyframes fhRay { from { transform: translateX(-6%) } to { transform: translateX(6%) } }
+@keyframes fhRise { to { transform: translateY(-270px) translateX(8px) } }
+@keyframes fhSwim { 0% { transform: translateX(0) translateY(0) } 25% { transform: translateX(32vw) translateY(-8px) } 50% { transform: translateX(64vw) translateY(6px) } 100% { transform: translateX(125vw) translateY(0) } }
+@keyframes fhBob { 0%,100% { translate: 0 0 } 50% { translate: 0 -6px } }
+@keyframes fhSplash { from { transform: scale(.3); opacity: 1 } to { transform: scale(1.4); opacity: 0 } }
+body[data-gh="1"] .ai-fab { display: none; }
+@media (max-width: 430px) { .gh-icon { display: none !important; } }
+
+/* ══════════ Pro 11-to'plam: o'yin ichidagi harakatlar ══════════ */
+/* Zar yerga tushganda "do'q" etib siqiladi */
+@keyframes dice-land { 0% { transform: translateY(-6px) scale(1.04,.96) } 35% { transform: translateY(2px) scale(1.1,.86) } 65% { transform: translateY(-3px) scale(.97,1.04) } 100% { transform: none } }
+.dice-land { animation: dice-land .38s cubic-bezier(.3,.8,.4,1); }
+
+/* Baraban to'xtash chaqnashi */
+@keyframes slot-stop { 0% { box-shadow: inset 0 0 0 2px var(--acc), inset 0 0 26px var(--acc); opacity: 1 } 100% { box-shadow: inset 0 0 0 0 transparent; opacity: 0 } }
+.slot-stop-flash { animation: slot-stop .45s ease-out forwards; border-radius: inherit; }
+
+/* Karta tarqatish: kolodadan yoy bo'ylab uchib, aylanib tushadi (har o'yinda o'z yo'nalishi) */
+@keyframes card-deal {
+  0% { transform: translate(var(--deal-x, 120px), var(--deal-y, -150px)) rotate(var(--deal-r, 28deg)) scale(var(--deal-s, .72)); opacity: 0; }
+  20% { opacity: 1; }
+  72% { transform: translate(0, -6px) rotate(-2deg) scale(1.05); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes card-face { 0% { transform: translate(var(--deal-x, 120px), var(--deal-y, -150px)) rotate(var(--deal-r, 28deg)) rotateY(90deg) scale(var(--deal-s, .72)); opacity: 0 }
+  45% { transform: translate(calc(var(--deal-x, 120px) * .2), calc(var(--deal-y, -150px) * .2)) rotateY(90deg) scale(.95); opacity: 1 }
+  80% { transform: translateY(-5px) rotateY(-8deg) scale(1.05) } 100% { transform: none; opacity: 1 } }
+.card-deal { animation: card-deal .55s cubic-bezier(0.2, 0.9, 0.25, 1.05) backwards; }
+.card-deal.card-face { animation-name: card-face; animation-duration: .62s; }
+.deal-shoe { --deal-x: 140px; --deal-y: -170px; --deal-r: 32deg; }
+.deal-top { --deal-x: 0px; --deal-y: -220px; --deal-r: 0deg; --deal-s: .6; }
+.deal-left { --deal-x: -170px; --deal-y: -60px; --deal-r: -34deg; }
+.deal-bottom { --deal-x: 0px; --deal-y: 200px; --deal-r: -18deg; }
+.deal-slam { --deal-x: 0px; --deal-y: -40px; --deal-r: 0deg; --deal-s: 1.9; }
+@media (prefers-reduced-motion: reduce) { .card-deal, .dice-land, .slot-stop-flash { animation-duration: .01s !important; } }
+
+/* ══════════ LIVE ARENA (2–4 o'yinchi) ══════════ */
+.ar-page { background: #05070d; color: #fff; }
+.ar-bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .18; filter: blur(2px) saturate(1.2); z-index: -2; pointer-events: none; }
+.ar-bg + * { position: relative; }
+picture:has(> .ar-bg) { position: fixed; inset: 0; z-index: -2; }
+.ar-kicker { font-size: 10px; font-weight: 900; letter-spacing: .18em; color: var(--c, #f7c948); }
+.ar-section-title { font-size: 20px; font-weight: 900; color: #fff; letter-spacing: .02em; }
+.ar-online { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #9ff5c8; }
+.ar-online-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; animation: ghBlink 1.2s steps(2) infinite; }
+.ar-tile-card { position: relative; height: 128px; border-radius: 18px; overflow: hidden; text-align: left; isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 8px 22px rgba(0,0,0,.45);
+  animation: stageIn .45s cubic-bezier(.2,1.2,.4,1) both; transition: transform .15s; }
+.ar-tile-card:active { transform: scale(.96); }
+.ar-tile-card picture, .ar-tile-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s; }
+.ar-tile-card:hover .ar-tile-img { transform: scale(1.06); }
+.ar-tile-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(3,6,12,.92) 100%); }
+.ar-tile-players { position: absolute; top: 8px; left: 8px; font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 999px; color: #1a1204; background: linear-gradient(180deg,#fff3b0,#f7c948); }
+.ar-tile-live { position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 900; padding: 3px 7px; border-radius: 999px; background: #e11d48; box-shadow: 0 0 10px #e11d48; }
+.ar-tile-body { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; flex-direction: column; }
+.ar-tile-title { font-size: 15px; font-weight: 900; line-height: 1.1; text-shadow: 0 2px 8px #000; }
+.ar-tile-sub { font-size: 10px; font-weight: 700; color: color-mix(in srgb, var(--c) 70%, #fff); }
+
+.ar-hero { position: relative; height: 170px; border-radius: 22px; overflow: hidden; isolation: isolate; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+  box-shadow: 0 14px 36px rgba(0,0,0,.55), 0 0 30px color-mix(in srgb, var(--c) 30%, transparent); }
+.ar-hero picture, .ar-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; animation: ghZoom 14s ease-in-out infinite alternate; }
+.ar-hero-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 20%, rgba(3,6,12,.9) 100%); }
+.ar-hero-body { position: absolute; left: 14px; bottom: 12px; right: 14px; display: flex; flex-direction: column; gap: 2px; }
+.ar-hero-title { font-size: 26px; font-weight: 900; line-height: 1; text-shadow: 0 3px 12px #000; }
+.ar-hero-sub { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.75); }
+.ar-live { position: absolute; top: 10px; right: 10px; font-size: 10px; font-weight: 900; letter-spacing: .18em; padding: 4px 9px; border-radius: 999px; background: #e11d48; box-shadow: 0 0 14px #e11d48; animation: ghBlink 1s steps(2) infinite; }
+.ar-card { border-radius: 18px; padding: 12px; background: rgba(10,14,24,.82); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(6px); }
+.ar-card-title { font-size: 11px; font-weight: 900; letter-spacing: .16em; color: var(--c); margin-bottom: 6px; }
+.ar-rule { font-size: 12.5px; line-height: 1.45; color: rgba(255,255,255,.85); }
+.ar-note { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.7); text-align: center; }
+.ar-err { font-size: 12px; font-weight: 800; color: #fca5a5; text-align: center; }
+.ar-stake { height: 40px; border-radius: 12px; font-weight: 900; font-size: 13px; color: #fff; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); }
+.ar-stake.on { color: #1a1204; background: linear-gradient(180deg,#fff3b0,#f7c948 60%,#b98c14); box-shadow: 0 3px 0 #5a4208; }
+.ar-cta { width: 100%; min-height: 50px; border-radius: 16px; font-weight: 900; font-size: 15px; letter-spacing: .06em; color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 85%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 55%, #000));
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 40%, #000), 0 10px 26px color-mix(in srgb, var(--c) 40%, transparent); text-shadow: 0 2px 4px rgba(0,0,0,.45); transition: transform .1s; }
+.ar-cta:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 40%, #000); }
+.ar-cta:disabled { opacity: .45; }
+.ar-cta.big { min-height: 58px; font-size: 16px; }
+.ar-ghost { padding: 10px 18px; border-radius: 14px; font-weight: 900; font-size: 12px; letter-spacing: .1em; color: rgba(255,255,255,.75); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+.ar-avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; font-weight: 900; color: #fff;
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 40%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 45%, #000)); border: 2px solid rgba(255,255,255,.75); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.ar-empty-seat { width: 52px; height: 52px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.3); animation: arPulse 1.4s ease-in-out infinite; }
+.ar-pop { animation: arPop .45s cubic-bezier(.2,1.6,.4,1) both; }
+.ar-seat { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid transparent; }
+.ar-seat.is-me { border-color: color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.ar-seat.is-win { animation: arWin 1s ease-in-out infinite; }
+.ar-seat-name { font-size: 10px; font-weight: 800; color: rgba(255,255,255,.8); max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-seat-score { font-size: 17px; font-weight: 900; color: #fff3b0; line-height: 1; }
+.ar-seat-dot { font-size: 8.5px; font-weight: 800; color: rgba(255,255,255,.5); }
+.ar-seat-dot.ok { color: #86efac; }
+.ar-gain { position: absolute; top: -6px; right: 4px; font-size: 14px; font-weight: 900; color: #86efac; text-shadow: 0 0 10px #22c55e; animation: arGain 1.6s ease-out both; }
+.ar-timer { height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+.ar-timer > div { height: 100%; border-radius: inherit; transition: width .8s linear; }
+.ar-stage { min-height: 300px; border-radius: 24px; padding: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 20%, rgba(8,12,22,.94)), rgba(5,8,15,.97));
+  border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); box-shadow: 0 16px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); }
+.ar-intro { min-height: 270px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.ar-vs { font-size: 13px; font-weight: 900; color: rgba(255,255,255,.8); text-align: center; }
+.ar-count { font-size: 86px; font-weight: 900; color: #fff3b0; text-shadow: 0 0 30px var(--c); animation: arPop .9s ease-out infinite; }
+.ar-pick { position: relative; min-height: 76px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 2px;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); border: 1.5px solid rgba(255,255,255,.14); transition: transform .12s, border-color .15s; }
+.ar-pick.num { min-height: 54px; }
+.ar-pick:active:not(:disabled) { transform: scale(.94); }
+.ar-pick.on { border-color: var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 45%, transparent), color-mix(in srgb, var(--c) 12%, transparent)); box-shadow: 0 0 22px color-mix(in srgb, var(--c) 45%, transparent); transform: translateY(-2px); }
+.ar-pick:disabled { opacity: .6; }
+.ar-pick-label { font-size: 11px; font-weight: 900; color: #fff; text-align: center; line-height: 1.1; }
+.ar-num { font-size: 22px; font-weight: 900; color: #fff3b0; text-shadow: 0 0 12px color-mix(in srgb, var(--c) 70%, transparent); }
+.ar-silk { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; text-shadow: 0 1px 3px #000; border: 2px solid rgba(255,255,255,.7); }
+.ar-silk.sm { width: 26px; height: 26px; font-size: 12px; position: absolute; left: 2%; animation: arRun 1.6s cubic-bezier(.3,.6,.3,1) forwards; }
+.ar-chip { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; border: 3px dashed rgba(255,255,255,.7); }
+.ar-glove { width: 34px; height: 30px; border-radius: 14px 14px 10px 10px; background: radial-gradient(circle at 35% 30%, #ff8a8a, #c81e1e 60%, #6b0b0b); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25); }
+.ar-glove.right { transform: scaleX(-1); background: radial-gradient(circle at 35% 30%, #93c5fd, #1d4ed8 60%, #0b245e); }
+.ar-glove.block { width: 40px; border-radius: 10px; background: linear-gradient(180deg, #e5e7eb, #6b7280); }
+.ar-move { width: 34px; height: 34px; border-radius: 12px; border: 2px solid rgba(255,255,255,.6); }
+.ar-move.m0 { background: conic-gradient(from 200deg, #22c55e, #065f46, #22c55e); }
+.ar-move.m1 { background: linear-gradient(0deg, #1d4ed8, #93c5fd); }
+.ar-move.m2 { background: radial-gradient(circle, #fde68a, #b45309); }
+.ar-roll-art { width: 130px; height: 130px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, color-mix(in srgb, var(--c) 35%, transparent), transparent 70%); }
+.ar-roll-art.idle { animation: arBob 1.6s ease-in-out infinite; }
+.ar-egg { display: inline-block; width: 26px; height: 34px; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; background: radial-gradient(circle at 35% 30%, #fff, color-mix(in srgb, var(--c) 70%, #fff) 40%, var(--c)); border: 2px solid rgba(255,255,255,.6); }
+.ar-egg.big { width: 74px; height: 96px; }
+.ar-egg.cracked { position: relative; filter: grayscale(.4) brightness(.8); background-image: linear-gradient(120deg, transparent 45%, #111 46%, #111 49%, transparent 50%), radial-gradient(circle at 35% 30%, #fff, color-mix(in srgb, var(--c) 70%, #fff) 40%, var(--c)); animation: sfx-shake .4s ease 2; }
+.ar-skill-stage { position: relative; width: 100%; height: 150px; border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--c) 30%, #0b1220), #04070d); }
+.ar-skill-target { position: absolute; left: 50%; top: 40%; width: 88px; height: 88px; margin: -44px; border-radius: 50%;
+  background: repeating-radial-gradient(circle, #fff 0 8px, #ef4444 8px 16px, #1d4ed8 16px 24px, #facc15 24px 32px); box-shadow: 0 0 24px rgba(0,0,0,.6); }
+.ar-hoop .ar-skill-target { border-radius: 0; height: 14px; margin: 0 -44px; top: 34%; background: linear-gradient(90deg,#f97316,#fdba74,#f97316); box-shadow: 0 10px 0 -4px rgba(255,255,255,.4), 0 0 18px #f97316; }
+.ar-board .ar-skill-target { background: repeating-conic-gradient(#111 0 18deg, #f5e6c8 18deg 36deg); border: 6px solid #16a34a; }
+.ar-skill-projectile { position: absolute; bottom: 12px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, var(--c)); box-shadow: 0 0 14px var(--c); }
+.ar-hoop .ar-skill-projectile { background: radial-gradient(circle at 30% 30%, #fdba74, #ea580c 60%, #7c2d12); }
+.ar-bow .ar-skill-projectile, .ar-board .ar-skill-projectile { width: 6px; height: 34px; margin-left: -3px; border-radius: 3px; background: linear-gradient(180deg, #fde68a, #92400e); }
+.ar-skill-hit { position: absolute; top: 40%; width: 20px; height: 20px; margin: -10px; border-radius: 50%; border: 3px solid #fff3b0; animation: fhSplash .5s ease-out forwards; }
+.ar-meter { position: relative; width: 100%; height: 22px; border-radius: 999px; background: linear-gradient(90deg, #ef4444, #f59e0b 30%, #22c55e 45%, #22c55e 55%, #f59e0b 70%, #ef4444); box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+.ar-meter-zone { position: absolute; left: 46%; width: 8%; top: -3px; bottom: -3px; border: 2px solid #fff; border-radius: 6px; box-shadow: 0 0 12px #22c55e; }
+.ar-meter-needle { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 10px #fff; }
+.ar-tap { width: 170px; height: 170px; border-radius: 50%; font-weight: 900; font-size: 16px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); touch-action: manipulation; user-select: none;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 45%, #000));
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--c) 40%, #000), 0 0 40px color-mix(in srgb, var(--c) 50%, transparent); transition: transform .06s; }
+.ar-tap:active:not(:disabled) { transform: translateY(5px) scale(.97); box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 40%, #000); }
+.ar-tap:disabled { opacity: .5; }
+.ar-track { position: relative; width: 100%; height: 64px; border-radius: 16px; background: linear-gradient(180deg, #c8a165, #8a6a35); overflow: hidden; box-shadow: inset 0 4px 10px rgba(0,0,0,.4); }
+.ar-rider { position: absolute; top: 14px; width: 40px; height: 36px; border-radius: 40% 60% 30% 30%; background: radial-gradient(circle at 70% 30%, #1d4ed8 0 22%, #6b3d1d 23%); transition: left .15s ease-out; animation: arGallop .3s ease-in-out infinite; }
+.ar-goat { position: absolute; right: 6px; top: 20px; width: 26px; height: 22px; border-radius: 40%; background: radial-gradient(circle, #4b3621, #2a1c10); box-shadow: 0 0 12px #fde68a; }
+.ar-arm { position: relative; width: 160px; height: 110px; display: flex; align-items: flex-end; justify-content: center; }
+.ar-arm::after { content: ""; position: absolute; bottom: 0; left: -10px; right: -10px; height: 12px; border-radius: 6px; background: linear-gradient(180deg, #8a5a2b, #4a2c12); }
+.ar-arm-bar { width: 18px; height: 96px; border-radius: 9px 9px 4px 4px; transform-origin: 50% 100%; background: linear-gradient(90deg, #c68642, #8d5524); box-shadow: 0 0 18px rgba(239,68,68,.5); transition: transform .12s ease-out; }
+.ar-light { width: 120px; height: 120px; border-radius: 50%; border: 6px solid #111; background: #374151; transition: background .05s; }
+.ar-light.red { background: radial-gradient(circle, #fca5a5, #dc2626 55%, #7f1d1d); box-shadow: 0 0 40px #dc2626; }
+.ar-light.green { background: radial-gradient(circle, #bbf7d0, #16a34a 55%, #14532d); box-shadow: 0 0 60px #22c55e; }
+.ar-tile { aspect-ratio: 1; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(56,189,248,.25), rgba(3,16,31,.9)); border: 1.5px solid rgba(125,211,252,.35); transition: transform .12s; }
+.ar-tile.on { border-color: #fff; box-shadow: 0 0 18px #38bdf8; transform: scale(1.04); }
+.ar-reveal { display: flex; flex-direction: column; gap: 10px; animation: stageIn .4s ease both; }
+.ar-rev-title { text-align: center; font-size: 15px; font-weight: 900; color: #fff3b0; }
+.ar-rev-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 14px; background: rgba(255,255,255,.05); border-left: 3px solid var(--c); animation: arSlide .4s ease both; }
+.ar-rev-row:nth-child(2) { animation-delay: .1s } .ar-rev-row:nth-child(3) { animation-delay: .2s } .ar-rev-row:nth-child(4) { animation-delay: .3s }
+.ar-rev-name { font-size: 12px; font-weight: 900; width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-rev-body { flex: 1; min-width: 0; }
+.ar-rev-pts { font-size: 15px; font-weight: 900; color: rgba(255,255,255,.4); }
+.ar-rev-pts.pos { color: #86efac; text-shadow: 0 0 10px #22c55e; }
+.ar-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.08); color: #fff; }
+.ar-bar { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; }
+.ar-bar > span { display: block; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--c), #fff3b0); animation: arGrow .8s ease-out both; }
+.ar-num-chip { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 10px; font-weight: 900; background: rgba(255,255,255,.08); }
+.ar-num-chip.win { background: linear-gradient(180deg,#fff3b0,#f7c948); color: #1a1204; box-shadow: 0 0 16px #f7c948; }
+.ar-race { display: flex; flex-direction: column; gap: 3px; padding: 6px; border-radius: 14px; background: linear-gradient(180deg,#14532d,#052e16); }
+.ar-lane { position: relative; height: 28px; border-bottom: 1px dashed rgba(255,255,255,.2); }
+.ar-ball-num { align-self: center; width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; border: 4px solid #fff3b0; box-shadow: 0 0 30px rgba(247,201,72,.6); animation: arPop .6s cubic-bezier(.2,1.6,.4,1) both; }
+.ar-crash { align-self: center; display: flex; align-items: center; gap: 10px; font-size: 34px; font-weight: 900; color: #f0abfc; text-shadow: 0 0 20px #a855f7; animation: arPop .6s ease both; }
+.ar-box-open { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; background: rgba(255,255,255,.06); font-size: 11px; font-weight: 900; color: #fde68a; animation: arPop .45s cubic-bezier(.2,1.6,.4,1) both; }
+.ar-podium { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.ar-result { text-align: center; font-size: 22px; font-weight: 900; margin: 6px 0 8px; }
+.ar-result.win { color: #fde68a; text-shadow: 0 0 24px #f59e0b; animation: arPop .6s ease both; }
+.ar-result.lose { color: #fca5a5; }
+.ar-result.draw { color: #bfdbfe; }
+.ar-place { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: rgba(255,255,255,.05); animation: arSlide .4s ease both; }
+.ar-place.p0 { background: linear-gradient(90deg, rgba(247,201,72,.25), rgba(255,255,255,.04)); border: 1px solid rgba(247,201,72,.5); }
+.ar-place-n { width: 22px; font-weight: 900; color: #fff3b0; }
+.ar-place-score { margin-left: auto; font-size: 16px; font-weight: 900; }
+.ar-payout { font-size: 12px; font-weight: 900; color: #86efac; }
+.ar-stickers { display: flex; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 18px; background: rgba(10,14,24,.8); border: 1px solid rgba(255,255,255,.1); }
+.ar-stickers button { transition: transform .12s; }
+.ar-stickers button:active { transform: scale(.85) rotate(-8deg); }
+.ar-sticker-fly { position: absolute; bottom: 120px; display: flex; flex-direction: column; align-items: center; animation: arFly 2.5s cubic-bezier(.2,.8,.3,1) forwards; }
+.ar-sticker-fly img { filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+.ar-sticker-fly span { font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.6); }
+@keyframes arPulse { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+@keyframes arPop { 0% { transform: scale(.4); opacity: 0 } 60% { transform: scale(1.12); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes arWin { 0%,100% { box-shadow: 0 0 0 0 transparent } 50% { box-shadow: 0 0 22px color-mix(in srgb, var(--c) 70%, transparent) } }
+@keyframes arGain { 0% { transform: translateY(6px) scale(.6); opacity: 0 } 20% { transform: translateY(0) scale(1.2); opacity: 1 } 100% { transform: translateY(-18px); opacity: 0 } }
+@keyframes arSlide { from { transform: translateX(-16px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes arBob { 0%,100% { transform: translateY(0) rotate(-4deg) } 50% { transform: translateY(-10px) rotate(4deg) } }
+@keyframes arGallop { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+@keyframes arRun { to { left: var(--to) } }
+@keyframes arGrow { from { width: 0 } }
+@keyframes arFly { 0% { transform: translateY(0) scale(.4); opacity: 0 } 15% { transform: translateY(-20px) scale(1.15); opacity: 1 } 80% { opacity: 1 } 100% { transform: translateY(-260px) scale(.9) rotate(8deg); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .ar-page *, .ar-tile-card { animation-duration: .01s !important; } }
+.ar-rider-img { position: absolute; bottom: 2px; width: 74px; height: auto; transition: left .15s ease-out; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.ar-rider-img.run { animation: arGallop .28s ease-in-out infinite; }
+.ar-finish { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+.ar-track { height: 76px; background: linear-gradient(180deg, #e9c98a 0%, #c8a165 55%, #8a6a35 100%); }
+.ar-track::before { content: ""; position: absolute; right: 44px; top: 0; bottom: 0; width: 6px; background: repeating-linear-gradient(0deg, #fff 0 8px, #111 8px 16px); }
+.ar-lane { height: 34px; }
+.ar-lane-rider { position: absolute; left: 0; bottom: 0; width: 46px; animation: arRunL 1.8s cubic-bezier(.3,.6,.3,1) forwards; }
+.ar-lane-win { position: absolute; right: 2px; top: 6px; }
+.ar-silk.xs { position: absolute; left: 0; top: 4px; width: 18px; height: 18px; font-size: 10px; border-radius: 6px; }
+.ar-tag.ok { background: rgba(34,197,94,.22); color: #bbf7d0; }
+.ar-tag.miss { background: rgba(239,68,68,.18); color: #fecaca; }
+@keyframes arRunL { from { left: 0 } to { left: var(--to) } }
+
+/* ───── PRO sarlavha va bo'limlar ───── */
+@keyframes pro-rise { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes pro-shine { 0% { transform: translateX(-120%) skewX(-18deg); } 60%,100% { transform: translateX(260%) skewX(-18deg); } }
+@keyframes pro-line { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+.pro-rise { animation: pro-rise .55s cubic-bezier(.2,.8,.2,1) both; }
+.pro-header {
+  position: sticky; top: 0;
+  background: linear-gradient(180deg, rgba(8,18,32,.96), rgba(8,18,32,.86));
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 10px 30px -12px rgba(0,0,0,.7);
+}
+.pro-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, #f7c948, #2f8fff, #f7c948, transparent);
+  background-size: 200% 100%; animation: pro-line 4s linear infinite; opacity: .7;
+}
+.pro-back {
+  position: relative; overflow: hidden;
+  background: linear-gradient(145deg, #f7c948, #b45309);
+  box-shadow: 0 6px 16px -4px rgba(247,201,72,.55), inset 0 1px 0 rgba(255,255,255,.5);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.pro-back::before {
+  content: ""; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  animation: pro-shine 3.2s ease-in-out infinite;
+}
+.pro-back:active { transform: scale(.88) translateX(-2px); }
+.cat-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; }
+.cat-chips::-webkit-scrollbar { display: none; }
+.cat-chip {
+  flex-shrink: 0; padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 12px;
+  letter-spacing: .02em; color: rgba(255,255,255,.65);
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+  transition: all .25s cubic-bezier(.2,.8,.2,1);
+}
+.cat-chip[data-on="1"] {
+  color: #1a1204; background: linear-gradient(145deg,#ffe08a,#f7c948 45%,#c98a12);
+  border-color: rgba(255,243,176,.7); box-shadow: 0 8px 20px -6px rgba(247,201,72,.6); transform: translateY(-1px);
+}
+.cat-head { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; }
+.cat-head .bar { width: 4px; height: 18px; border-radius: 4px; background: linear-gradient(180deg,#ffe08a,#c98a12); box-shadow: 0 0 12px rgba(247,201,72,.7); }
+.cat-head .ttl { font-weight: 900; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #fff; }
+.cat-head .cnt { font-size: 11px; font-weight: 800; color: rgba(255,255,255,.45); }
+.cat-head .ln { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(247,201,72,.4), transparent); }
+.pro-tile { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+.pro-tile::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  transform: translateX(-120%) skewX(-18deg); animation: pro-shine 5s ease-in-out infinite;
+}
+
+/* ───── Bosh sahifa tepa paneli ───── */
+@keyframes ht-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,.6); } 50% { box-shadow: 0 0 0 4px rgba(52,211,153,0); } }
+@keyframes ht-pop { from { opacity: 0; transform: translateY(-6px) scale(.96); } to { opacity: 1; transform: none; } }
+.home-top { position: sticky; top: 0; }
+.ht-ava { position: relative; width: 40px; height: 40px; border-radius: 999px; flex-shrink: 0; padding: 2px;
+  background: conic-gradient(from 200deg, #ffe08a, #c98a12, #2f8fff, #ffe08a); }
+.ht-ava > img, .ht-ava > span { width: 100%; height: 100%; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  background: #0d2440; color: #fff; font-weight: 900; overflow: hidden; }
+.ht-dot { position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; border-radius: 999px; background: #34d399;
+  border: 2px solid #08121f; animation: ht-pulse 2s ease-in-out infinite; }
+.ht-bal { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 4px 0 10px; border-radius: 12px; flex-shrink: 0;
+  background: linear-gradient(180deg, rgba(247,201,72,.16), rgba(247,201,72,.06)); border: 1px solid rgba(247,201,72,.4);
+  color: #ffe08a; font-weight: 900; font-size: 13px; transition: transform .15s; }
+.ht-plus { width: 26px; height: 26px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; line-height: 1;
+  color: #1a1204; background: linear-gradient(145deg,#ffe08a,#f7c948 45%,#c98a12); box-shadow: 0 4px 12px -3px rgba(247,201,72,.7); }
+.ht-icon { width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); transition: transform .15s, background .2s; }
+.ht-icon[data-on="1"] { background: rgba(247,201,72,.18); border-color: rgba(247,201,72,.5); color: #ffe08a; }
+.ht-menu { position: absolute; right: 12px; top: calc(100% + 6px); min-width: 210px; padding: 8px; border-radius: 16px;
+  background: rgba(10,22,38,.97); border: 1px solid rgba(247,201,72,.3); box-shadow: 0 20px 40px -10px rgba(0,0,0,.8);
+  animation: ht-pop .18s ease-out both; }
+.ht-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px; border-radius: 10px;
+  font-size: 12px; font-weight: 800; color: rgba(255,255,255,.75); }
+.ht-row + .ht-row { border-top: 1px solid rgba(255,255,255,.06); }
+
+/* LIVE sport sahnalari */
+.ls-touch { position: relative; border-radius: 18px; overflow: hidden; touch-action: none; box-shadow: 0 10px 30px #0008, inset 0 0 0 1px #ffffff14; }
+.ls-stage { display: block; width: 100%; height: auto; }
+.ls-hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: #e2e8f0; background: #000a; padding: 4px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+.ls-move { min-height: 46px; border-radius: 14px; font-weight: 800; font-size: 13px; color: #fff; background: #ffffff10; border: 1px solid #ffffff1f; transition: transform .12s, background .2s; }
+.ls-move.on { background: var(--c); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
+.ls-move:active:not(:disabled) { transform: scale(.96); }
+.ls-aim { position: relative; aspect-ratio: 3 / 4; max-height: 56vh; width: 100%; border-radius: 18px; overflow: hidden; touch-action: none; user-select: none; box-shadow: 0 10px 30px #0008; }
+.ls-aim-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ls-target { position: absolute; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+.ls-target-archery { background: radial-gradient(circle, #facc15 0 12%, #dc2626 12% 26%, #2563eb 26% 42%, #111 42% 58%, #f8fafc 58% 74%, #78350f 74% 78%, transparent 78%); }
+.ls-target-dartsarena { background: radial-gradient(circle, #dc2626 0 7%, #16a34a 7% 14%, #111 14% 40%, #dc2626 40% 46%, #f5f5dc 46% 70%, #16a34a 70% 76%, #1c1917 76%); }
+.ls-target-basketball { width: 26%; aspect-ratio: 1.6; border-radius: 4px; background: linear-gradient(#fff, #e5e7eb); box-shadow: inset 0 0 0 3px #ef4444; }
+.ls-target-basketball::after { content: ""; position: absolute; left: 25%; right: 25%; bottom: -6%; height: 10%; border: 3px solid #f97316; border-radius: 50%; }
+.ls-shooter { position: absolute; left: 50%; bottom: -2%; width: 46%; transform-origin: 50% 100%; transition: transform .08s linear; pointer-events: none; }
+.ls-cross { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #000a, 0 0 12px var(--c); pointer-events: none; }
+.ls-cross::before, .ls-cross::after { content: ""; position: absolute; background: #fff; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.ls-cross::before { width: 2px; height: 46px; } .ls-cross::after { width: 46px; height: 2px; }
+.ls-proj { position: absolute; left: 50%; top: 82%; width: 6px; height: 26px; border-radius: 3px; background: linear-gradient(#f8fafc, #78350f); animation: ls-fly .55s cubic-bezier(.2,.7,.3,1) forwards; }
+.ls-proj-basketball { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fb923c, #c2410c); }
+@keyframes ls-fly { 0% { left: 50%; top: 82%; transform: translate(-50%,-50%) scale(1.3); } 60% { top: calc(var(--ty) - 8%); } 100% { left: var(--tx); top: var(--ty); transform: translate(-50%,-50%) scale(.55); } }
+.ls-impact { position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%,-50%); background: #fff; box-shadow: 0 0 0 4px #0008; opacity: 0; animation: ls-hit .4s .55s forwards; }
+@keyframes ls-hit { 0% { opacity: 0; transform: translate(-50%,-50%) scale(2.4); } 100% { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+.ls-power { position: absolute; left: 12px; right: 12px; top: 10px; height: 6px; border-radius: 3px; background: #0007; overflow: hidden; }
+.ls-power > span { display: block; height: 100%; background: linear-gradient(90deg, var(--c), #fff3b0); }
+.ls-aim .ls-hint { bottom: auto; top: 22px; }
+@media (prefers-reduced-motion: reduce) { .ls-proj, .ls-impact { animation-duration: .01s; } }
+.ls-rider { display: block; }
+.ls-rider img, .ls-rider svg { display: block; }
+.ls-horse.run .ls-horse-body { animation: ls-gallop var(--gd) ease-in-out infinite; }
+.ls-horse.run .ls-leg { animation: ls-leg var(--gd) ease-in-out infinite; }
+.ls-horse.run .l2, .ls-horse.run .l3 { animation-delay: calc(var(--gd) * -.5); }
+@keyframes ls-gallop { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(-2deg); } }
+@keyframes ls-leg { 0%,100% { transform: rotate(28deg); } 50% { transform: rotate(-30deg); } }
+.ls-strain { animation: ls-shake .09s linear infinite; transform-box: view-box; }
+@keyframes ls-shake { 50% { translate: .8px -.6px; } }
+@media (prefers-reduced-motion: reduce) { .ls-horse.run .ls-leg, .ls-horse.run .ls-horse-body, .ls-strain { animation: none; } }
+/* Ochiq guruhlar */
+.og-wrap { border-radius: 18px; padding: 12px; background: linear-gradient(180deg, #ffffff0d, #ffffff05); border: 1px solid #ffffff14; display: flex; flex-direction: column; gap: 8px; }
+.og-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 900; letter-spacing: .12em; color: #cbd5e1; }
+.og-count { min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 999px; background: var(--c); color: #fff; font-size: 11px; }
+.og-empty { font-size: 12px; color: #94a3b8; line-height: 1.45; }
+.og-skel { height: 56px; border-radius: 14px; background: linear-gradient(90deg, #ffffff08, #ffffff14, #ffffff08); background-size: 200% 100%; animation: og-sh 1.2s linear infinite; }
+@keyframes og-sh { to { background-position: -200% 0; } }
+.og-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: #0b1220; border: 1px solid #ffffff12; }
+.og-avatars { display: flex; }
+.og-avatars > * { margin-left: -6px; box-shadow: 0 0 0 2px #0b1220; } .og-avatars > *:first-child { margin-left: 0; }
+.og-free { width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed #ffffff40; background: #ffffff06; display: inline-block; }
+.og-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.og-info strong { font-size: 14px; color: #fff; font-weight: 900; } .og-info span { font-size: 11px; color: #94a3b8; }
+.og-join { padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 900; color: #fff; background: var(--c); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 45%, #000); transition: transform .1s; }
+.og-join:active { transform: translateY(3px); box-shadow: none; }
+.og-playing { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; border-top: 1px solid #ffffff10; }
+.og-sub { font-size: 10px; font-weight: 900; letter-spacing: .12em; color: #64748b; }
+.og-live { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.og-live em { margin-left: auto; font-style: normal; color: #94a3b8; font-size: 11px; }
+.og-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: og-pulse 1.2s ease-in-out infinite; flex: none; }
+@keyframes og-pulse { 50% { opacity: .35; } }
